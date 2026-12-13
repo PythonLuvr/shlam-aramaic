@@ -145,121 +145,156 @@ h1, h2, h3 {
   transition: width 0.25s ease;
 }
 
-/* Continuous Vertical Biblical Journey */
-.journey-scroll {
+/* Preview switcher (Backdrop vs Side Landmarks) */
+.journey-mode-row {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.era-section {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  padding-bottom: 0.75rem;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
-.era-hero {
-  width: 100%;
-  text-align: center;
-  margin: 0.25rem 0 0.35rem;
+.mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  background: var(--white);
 }
 
-.era-img-wrap {
+.mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: var(--sage);
+  color: #fdfcf8;
+}
+
+/* Unbroken Continuous Winding Journey Canvas */
+.journey-canvas {
   position: relative;
   width: 100%;
   max-width: 560px;
-  margin: 0 auto;
-  overflow: hidden;
+  margin: 0 auto 2rem;
 }
 
-.era-img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  display: block;
-  mix-blend-mode: multiply;
-}
-
-[data-theme="dark"] .era-img-wrap {
-  border-radius: 14px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 85%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 85%, transparent 100%);
-  opacity: 0.88;
-}
-
-[data-theme="dark"] .era-img {
-  mix-blend-mode: normal;
-}
-
-.era-meta {
-  margin-top: -0.35rem;
-  position: relative;
-  z-index: 2;
-  padding: 0 0.5rem;
-}
-
-.era-label {
-  font-size: 0.75rem;
-  color: var(--sage);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-.era-hero h2 {
-  font-size: 1.3rem;
-  font-weight: 500;
-  margin-top: 0.1rem;
-}
-
-.era-hero p {
-  margin: 0.15rem 0 0;
-  font-size: 0.8rem;
-  color: var(--ink-soft);
-}
-
-/* Winding Stepping-Stone Trail */
-.trail-map {
-  position: relative;
-  width: 100%;
-  max-width: 360px;
-  margin: 0.45rem auto 0.25rem;
-}
-
-.trail-svg {
+.journey-trail-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-}
-
-.stone-row {
-  position: relative;
   z-index: 2;
-  height: 108px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
 }
 
-.stone-wrap {
-  position: relative;
+/* Mode A: Soft Watercolor Backdrop behind the unbroken path */
+.era-backdrop {
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+}
+
+.era-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.24;
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] .era-backdrop img {
+  opacity: 0.22;
+  mix-blend-mode: normal;
+  filter: saturate(0.75) brightness(0.85);
+}
+
+/* Mode B: Alternating Side Landmarks nestled into the bends */
+.era-landmark {
+  position: absolute;
+  width: 48%;
+  max-width: 240px;
+  pointer-events: none;
+  z-index: 1;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 44%, transparent 76%);
+  mask-image: radial-gradient(ellipse at center, black 44%, transparent 76%);
+}
+
+.era-landmark.side-right { right: 0; }
+.era-landmark.side-left { left: 0; }
+
+.era-landmark img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] .era-landmark img {
+  opacity: 0.72;
+  mix-blend-mode: normal;
+}
+
+/* Quiet Era Marker positioned along the trail without breaking it */
+.era-whisper {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  max-width: 44%;
+}
+
+.era-whisper.side-left { left: 4px; text-align: left; }
+.era-whisper.side-right { right: 4px; text-align: right; }
+
+.era-whisper-loc {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--sage);
+  letter-spacing: 0.02em;
+}
+
+.era-whisper-title {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+/* Stepping Stone Node */
+.stone-node {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .stone-btn {
-  width: 60px;
-  height: 60px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   background: var(--white);
   border: 2px solid var(--border);
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.12rem;
+  font-size: 1.1rem;
   font-weight: 500;
   cursor: pointer;
   display: grid;
@@ -283,47 +318,33 @@ h1, h2, h3 {
 .stone-btn.current {
   border-color: var(--sage);
   color: var(--sage);
-  background: var(--cream);
+  background: var(--white);
   box-shadow: 0 0 0 6px var(--sage-tint), 0 3px 0 var(--sage-light);
 }
 
 .stone-callout {
   position: absolute;
-  top: -25px;
+  top: -24px;
   background: var(--sage);
   color: #fdfcf8;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 500;
-  padding: 0.14rem 0.55rem;
+  padding: 0.13rem 0.52rem;
   border-radius: 999px;
   white-space: nowrap;
 }
 
 .stone-caption {
-  margin-top: 0.4rem;
-  font-size: 0.8rem;
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
   font-weight: 500;
   color: var(--ink);
   text-align: center;
-  max-width: 175px;
-  line-height: 1.25;
-}
-
-.era-connector {
-  width: 2px;
-  height: 36px;
-  margin: 0 auto;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--border) 0,
-    var(--border) 5px,
-    transparent 5px,
-    transparent 11px
-  );
-}
-
-.era-connector.done {
-  background: var(--sage);
+  max-width: 155px;
+  line-height: 1.2;
+  background: color-mix(in srgb, var(--cream) 78%, transparent);
+  padding: 0.1rem 0.35rem;
+  border-radius: 6px;
 }
 
 /* Full-screen Lesson (Open Book Page, No Nested Boxes) */

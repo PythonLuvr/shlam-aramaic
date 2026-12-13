@@ -113,112 +113,169 @@
     btn.addEventListener('click', () => setTab(btn.dataset.tab));
   });
 
-  // ==================== LEARN PATH (CONTINUOUS SCROLLING JOURNEY) ====================
+  // ==================== LEARN PATH (UNBROKEN JOURNEY: BACKDROP vs LANDMARKS) ====================
   let hasAutoScrolled = false;
+  let journeyMode = loadJSON('shlam_journey_mode', 'backdrop'); // 'backdrop' | 'landmarks'
 
   function renderLearnPath() {
     const units = window.ARAMAIC_UNITS;
-    const allLessons = units.flatMap((u) => u.lessons);
-    const doneCount = allLessons.filter((l) => completedLessons.has(l.id)).length;
+    const allLessons = [];
+    const eraSpans = [];
+
+    units.forEach((unit) => {
+      const startIdx = allLessons.length;
+      unit.lessons.forEach((lesson) => {
+        allLessons.push({ lesson, unit });
+      });
+      eraSpans.push({
+        unit,
+        startIdx,
+        endIdx: allLessons.length - 1,
+        era: (window.BIBLICAL_ERAS && window.BIBLICAL_ERAS[unit.id]) || { era: unit.title, scripture: '', image: '' }
+      });
+    });
+
+    const doneCount = allLessons.filter((item) => completedLessons.has(item.lesson.id)).length;
     const pct = allLessons.length ? Math.round((doneCount / allLessons.length) * 100) : 0;
 
     document.getElementById('path-progress-label').textContent =
       `${doneCount} of ${allLessons.length} lessons · Eden to Calvary`;
     document.getElementById('path-bar-fill').style.width = `${pct}%`;
 
-    const nextLesson = allLessons.find((l) => !completedLessons.has(l.id));
+    const nextEntry = allLessons.find((item) => !completedLessons.has(item.lesson.id));
     const container = document.getElementById('unit-path');
-    container.className = 'journey-scroll';
+    container.className = '';
     container.innerHTML = '';
 
-    // Alternating gentle winding x-offsets (%) so the path meanders naturally down the page
-    const xPattern = [50, 28, 70, 36];
-    let globalStoneIdx = 0;
+    // Live comparison toggle so EJ can test both Backdrop & Side Landmarks right on the tablet
+    const modeRow = document.createElement('div');
+    modeRow.className = 'journey-mode-row';
+    modeRow.innerHTML = `
+      <span class="meta-line">Path style</span>
+      <div class="mode-switch" role="group" aria-label="Journey map style">
+        <button class="mode-btn ${journeyMode === 'backdrop' ? 'active' : ''}" data-jmode="backdrop">Backdrop</button>
+        <button class="mode-btn ${journeyMode === 'landmarks' ? 'active' : ''}" data-jmode="landmarks">Side Landmarks</button>
+      </div>`;
+    modeRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-jmode]');
+      if (!btn) return;
+      journeyMode = btn.dataset.jmode;
+      saveJSON('shlam_journey_mode', journeyMode);
+      renderLearnPath();
+    });
+    container.appendChild(modeRow);
 
-    units.forEach((unit, uIdx) => {
-      const era = (window.BIBLICAL_ERAS && window.BIBLICAL_ERAS[unit.id]) || { era: unit.title, scripture: '', image: '' };
-      const unitAllDone = unit.lessons.every((l) => completedLessons.has(l.id));
+    // Compute coordinates for ONE unbroken winding trail from Stone 1 to Stone 17
+    const stepY = 124;
+    const topPad = 76;
+    const totalH = topPad + (allLessons.length - 1) * stepY + 110;
+    const svgW = 560;
 
-      const section = document.createElement('section');
-      section.className = 'era-section';
-
-      // Scenic illustration + quiet era title
-      const hero = document.createElement('div');
-      hero.className = 'era-hero';
-      hero.innerHTML = `
-        ${era.image ? `<div class="era-img-wrap"><img class="era-img" src="${esc(era.image)}?v=7" alt="${esc(era.era)}" loading="${uIdx < 2 ? 'eager' : 'lazy'}"></div>` : ''}
-        <div class="era-meta">
-          <div class="era-label">${esc(era.era)}${era.scripture ? ' · ' + esc(era.scripture) : ''}</div>
-          <h2>${esc(unit.title)}</h2>
-          <p>${esc(unit.subtitle)}</p>
-        </div>`;
-      section.appendChild(hero);
-
-      // Winding stepping stones for this era
-      const rowH = 108;
-      const totalH = unit.lessons.length * rowH;
-      const stoneXs = unit.lessons.map((_, i) => xPattern[(globalStoneIdx + i) % xPattern.length]);
-      const pts = stoneXs.map((px, i) => ({
-        x: (px / 100) * 360,
-        y: i * rowH + 42
-      }));
-
-      let pathsSVG = '';
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i];
-        const b = pts[i + 1];
-        const midY = (a.y + b.y) / 2;
-        const d = `M ${a.x} ${a.y} C ${a.x} ${midY}, ${b.x} ${midY}, ${b.x} ${b.y}`;
-        const segDone = completedLessons.has(unit.lessons[i].id);
-        pathsSVG += segDone
-          ? `<path d="${d}" fill="none" stroke="var(--sage)" stroke-width="2.5" stroke-linecap="round"/>`
-          : `<path d="${d}" fill="none" stroke="var(--border)" stroke-width="2.2" stroke-dasharray="5 6" stroke-linecap="round"/>`;
-      }
-
-      const trail = document.createElement('div');
-      trail.className = 'trail-map';
-      trail.style.minHeight = `${totalH}px`;
-      trail.innerHTML = `<svg class="trail-svg" viewBox="0 0 360 ${totalH}" preserveAspectRatio="none">${pathsSVG}</svg>`;
-
-      unit.lessons.forEach((lesson, i) => {
-        const isDone = completedLessons.has(lesson.id);
-        const isCurrent = nextLesson && nextLesson.id === lesson.id;
-        const pctX = stoneXs[i];
-
-        const row = document.createElement('div');
-        row.className = 'stone-row';
-        row.innerHTML = `
-          <div class="stone-wrap" style="margin-left:${(pctX - 50) * 2}%;">
-            ${isCurrent ? '<span class="stone-callout">Continue</span>' : ''}
-            <button class="stone-btn ${isDone ? 'done' : ''} ${isCurrent ? 'current' : ''}" aria-label="${esc(lesson.title)}">
-              ${isDone ? SVG.check : globalStoneIdx + i + 1}
-            </button>
-            <span class="stone-caption">${esc(lesson.title)}</span>
-          </div>`;
-        row.querySelector('.stone-btn').addEventListener('click', () => startLesson(lesson));
-        trail.appendChild(row);
-      });
-
-      globalStoneIdx += unit.lessons.length;
-      section.appendChild(trail);
-
-      // Connector leading down into the next biblical era
-      if (uIdx < units.length - 1) {
-        const conn = document.createElement('div');
-        conn.className = 'era-connector' + (unitAllDone ? ' done' : '');
-        section.appendChild(conn);
-      }
-
-      container.appendChild(section);
+    // Smooth sinusoidal S-curve so stones meander gracefully left <-> right
+    const pts = allLessons.map((_, i) => {
+      const xPct = journeyMode === 'landmarks'
+        ? 50 + Math.sin(i * 0.95) * 23   // slightly tighter center-weave so side art has generous room
+        : 50 + Math.sin(i * 0.85) * 26;
+      return {
+        xPct,
+        x: (xPct / 100) * svgW,
+        y: topPad + i * stepY
+      };
     });
 
-    // Smoothly scroll to the current stepping stone on first open if user has already started
+    const canvas = document.createElement('div');
+    canvas.className = 'journey-canvas';
+    canvas.style.height = `${totalH}px`;
+
+    // Layer 1: Biblical Artwork (either soft full-bleed Backdrop OR alternating Side Landmarks)
+    eraSpans.forEach((span, idx) => {
+      const yStart = pts[span.startIdx].y;
+      const yEnd = pts[span.endIdx].y;
+      const yMid = (yStart + yEnd) / 2;
+
+      if (journeyMode === 'backdrop') {
+        const bgTop = Math.max(0, yStart - 78);
+        const bgH = Math.max(220, (yEnd - yStart) + 170);
+        const bg = document.createElement('div');
+        bg.className = 'era-backdrop';
+        bg.style.top = `${bgTop}px`;
+        bg.style.height = `${bgH}px`;
+        bg.innerHTML = `<img src="${esc(span.era.image)}?v=8" alt="" loading="${idx < 3 ? 'eager' : 'lazy'}">`;
+        canvas.appendChild(bg);
+
+        // Quiet era whisper tucked on the open side opposite the first stone of that era
+        const whisperSide = pts[span.startIdx].xPct > 50 ? 'side-left' : 'side-right';
+        const w = document.createElement('div');
+        w.className = `era-whisper ${whisperSide}`;
+        w.style.top = `${yStart - 22}px`;
+        w.innerHTML = `
+          <div class="era-whisper-loc">${esc(span.era.era)}</div>
+          <div class="era-whisper-title">${esc(span.unit.title)}</div>`;
+        canvas.appendChild(w);
+      } else {
+        // Side Landmarks: nestle illustration into the opposite side of the curve
+        const midStone = pts[Math.round((span.startIdx + span.endIdx) / 2)];
+        const artSide = midStone.xPct >= 50 ? 'side-left' : 'side-right';
+        const lm = document.createElement('div');
+        lm.className = `era-landmark ${artSide}`;
+        lm.style.top = `${Math.max(10, yMid - 64)}px`;
+        lm.innerHTML = `<img src="${esc(span.era.image)}?v=8" alt="${esc(span.era.era)}" loading="${idx < 3 ? 'eager' : 'lazy'}">`;
+        canvas.appendChild(lm);
+
+        const w = document.createElement('div');
+        w.className = `era-whisper ${artSide}`;
+        w.style.top = `${Math.max(8, yMid + 58)}px`;
+        w.innerHTML = `
+          <div class="era-whisper-loc">${esc(span.era.era)}</div>
+          <div class="era-whisper-title">${esc(span.unit.title)}</div>`;
+        canvas.appendChild(w);
+      }
+    });
+
+    // Layer 2: One unbroken smooth SVG curve connecting Stone 1 -> Stone 17
+    let pathsSVG = '';
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      const midY = (a.y + b.y) / 2;
+      const d = `M ${a.x} ${a.y} C ${a.x} ${midY}, ${b.x} ${midY}, ${b.x} ${b.y}`;
+      const segDone = completedLessons.has(allLessons[i].lesson.id);
+      pathsSVG += segDone
+        ? `<path d="${d}" fill="none" stroke="var(--sage)" stroke-width="2.6" stroke-linecap="round"/>`
+        : `<path d="${d}" fill="none" stroke="var(--border)" stroke-width="2.2" stroke-dasharray="5 6" stroke-linecap="round"/>`;
+    }
+    const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svgEl.setAttribute('class', 'journey-trail-svg');
+    svgEl.setAttribute('viewBox', `0 0 ${svgW} ${totalH}`);
+    svgEl.setAttribute('preserveAspectRatio', 'none');
+    svgEl.innerHTML = pathsSVG;
+    canvas.appendChild(svgEl);
+
+    // Layer 3: Stepping Stone Buttons
+    allLessons.forEach((item, i) => {
+      const { lesson } = item;
+      const isDone = completedLessons.has(lesson.id);
+      const isCurrent = nextEntry && nextEntry.lesson.id === lesson.id;
+      const node = document.createElement('div');
+      node.className = 'stone-node';
+      node.style.left = `${pts[i].xPct}%`;
+      node.style.top = `${pts[i].y}px`;
+      node.innerHTML = `
+        ${isCurrent ? '<span class="stone-callout">Continue</span>' : ''}
+        <button class="stone-btn ${isDone ? 'done' : ''} ${isCurrent ? 'current' : ''}" aria-label="${esc(lesson.title)}">
+          ${isDone ? SVG.check : i + 1}
+        </button>
+        <span class="stone-caption">${esc(lesson.title)}</span>`;
+      node.querySelector('.stone-btn').addEventListener('click', () => startLesson(lesson));
+      canvas.appendChild(node);
+    });
+
+    container.appendChild(canvas);
+
     if (!hasAutoScrolled && doneCount > 0) {
       hasAutoScrolled = true;
-      const cur = container.querySelector('.stone-btn.current');
-      if (cur) {
-        setTimeout(() => cur.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
-      }
+      const cur = canvas.querySelector('.stone-btn.current');
+      if (cur) setTimeout(() => cur.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
     }
   }
 
