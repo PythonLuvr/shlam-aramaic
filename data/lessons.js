@@ -28,10 +28,14 @@ window.ARAMAIC_UNITS = [
           { type: 'trace', letter: 'ה', name: 'He', sound: '"h" (hay)', hint: 'Roof + right leg, short detached left leg.' },
           { type: 'trace', letter: 'ו', name: 'Waw (Vav)', sound: '"w" (way) · or vowel "o / u"', hint: 'One short hook straight down.' },
           {
-            type: 'mcq',
-            prompt: 'Which letter makes "h"?',
-            options: ['ה ("h")', 'ב ("v / b")', 'ד ("d")', 'ו ("w / o / u")'],
-            answer: 'ה ("h")'
+            type: 'match',
+            prompt: 'Match each letter to its sound',
+            pairs: [
+              { id: 'alef', left: 'א', right: 'silent (vowel)', soundKey: 'א' },
+              { id: 'bet', left: 'ב', right: '"v" (or "b")', soundKey: 'ב' },
+              { id: 'he', left: 'ה', right: '"h"', soundKey: 'ה' },
+              { id: 'vav', left: 'ו', right: '"w" (or o/u)', soundKey: 'ו' }
+            ]
           },
           {
             type: 'breakdown',
@@ -76,10 +80,14 @@ window.ARAMAIC_UNITS = [
           { type: 'trace', letter: 'י', name: 'Yod', sound: '"y" (yes) · or vowel "i"', hint: 'Tiny letter near the top line.' },
           { type: 'trace', letter: 'ל', name: 'Lamed', sound: '"l" (lion)', hint: 'Tall neck rising above the top.' },
           {
-            type: 'mcq',
-            prompt: 'Which letter makes "ch" (Bach)?',
-            options: ['ח ("ch")', 'ל ("l")', 'י ("y")', 'ז ("z")'],
-            answer: 'ח ("ch")'
+            type: 'match',
+            prompt: 'Match each letter to its sound',
+            pairs: [
+              { id: 'chet', left: 'ח', right: '"ch" (Bach)', soundKey: 'ח' },
+              { id: 'yod', left: 'י', right: '"y" (or "i")', soundKey: 'י' },
+              { id: 'lamed', left: 'ל', right: '"l"', soundKey: 'ל' },
+              { id: 'zayin', left: 'ז', right: '"z"', soundKey: 'ז' }
+            ]
           },
           {
             type: 'breakdown',
@@ -126,10 +134,14 @@ window.ARAMAIC_UNITS = [
           { type: 'trace', letter: 'נ', name: 'Nun', sound: '"n" (no) · end shape: ן', hint: 'Narrow top, straight down, flat foot.' },
           { type: 'trace', letter: 'ע', name: 'Ayin', sound: 'Carries a vowel (like "i" in IM)', hint: 'Silent alone — carries the vowel mark underneath.' },
           {
-            type: 'mcq',
-            prompt: 'End-of-word shape for "m" (מ)?',
-            options: ['ם (Final "m")', 'ן (Final "n")', 'ך (Final "k")', 'ף (Final "f")'],
-            answer: 'ם (Final "m")'
+            type: 'match',
+            prompt: 'Match each letter to its sound',
+            pairs: [
+              { id: 'mem', left: 'מ', right: '"m"', soundKey: 'מ' },
+              { id: 'fmem', left: 'ם', right: 'end-of-word "m"', soundKey: 'ם' },
+              { id: 'nun', left: 'נ', right: '"n"', soundKey: 'נ' },
+              { id: 'ayin', left: 'ע', right: 'silent (vowel)', soundKey: 'ע' }
+            ]
           },
           {
             type: 'breakdown',
@@ -174,6 +186,16 @@ window.ARAMAIC_UNITS = [
           { type: 'trace', letter: 'ר', name: 'Resh', sound: '"r" (run)', hint: 'One smooth curved corner.' },
           { type: 'trace', letter: 'ת', name: 'Tav', sound: '"t" (toy)', hint: 'Roof + right leg + left leg with tiny foot.' },
           {
+            type: 'match',
+            prompt: 'Match each letter to its sound',
+            pairs: [
+              { id: 'shin', left: 'שׁ', right: '"sh"', soundKey: 'ש' },
+              { id: 'resh', left: 'ר', right: '"r"', soundKey: 'ר' },
+              { id: 'tav', left: 'ת', right: '"t"', soundKey: 'ת' },
+              { id: 'qof', left: 'ק', right: '"k"', soundKey: 'ק' }
+            ]
+          },
+          {
             type: 'breakdown',
             title: 'Peace',
             script: 'שְׁלָם',
@@ -214,19 +236,14 @@ window.ARAMAIC_UNITS = [
         subtitle: 'Review all 22 letters & your first words',
         steps: [
           {
-            type: 'mcq',
-            prompt: 'Which letter is pronounced "sh" (as in shine)?',
-            options: ['שׁ (Shin)', 'שׂ (Sin)', 'ח (Chet)', 'ל (Lamed)'],
-            answer: 'שׁ (Shin)'
-          },
-          {
-            type: 'mcq',
-            prompt: 'Listen and choose the meaning',
-            script: 'אֱלָהָא',
-            phonetic: 'e-la-HA',
-            audioKey: 'elaha',
-            options: ['God / the God', 'Father', 'Peace', 'With'],
-            answer: 'God / the God'
+            type: 'match',
+            prompt: 'Match your first four words',
+            pairs: [
+              { id: 'av', left: 'אַב', right: 'Father', audioKey: 'av' },
+              { id: 'elaha', left: 'אֱלָהָא', right: 'God', audioKey: 'elaha' },
+              { id: 'im', left: 'עִם', right: 'With', audioKey: 'im' },
+              { id: 'shlam', left: 'שְׁלָם', right: 'Peace', audioKey: 'shlam' }
+            ]
           },
           {
             type: 'type',

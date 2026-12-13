@@ -51,6 +51,11 @@
     showWordOutline: false,
     wordWriteRevealed: false,
     wordCanvasHasInk: false,
+    matchLeftSel: null,
+    matchRightSel: null,
+    matchSolvedIds: new Set(),
+    matchLeftOrder: [],
+    matchRightOrder: [],
     typedAnswer: '',
   };
 
@@ -403,6 +408,15 @@
     if (autoPlayTimer) { clearTimeout(autoPlayTimer); autoPlayTimer = null; }
   }
 
+  function shuffleArr(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
   function resetStepInteractionState(nextStep = null) {
     state.stepSolved = false;
     state.stepAttemptedWrong = false;
@@ -415,6 +429,21 @@
     state.showWordOutline = false;
     state.wordWriteRevealed = false;
     state.wordCanvasHasInk = false;
+    state.matchLeftSel = null;
+    state.matchRightSel = null;
+    state.matchSolvedIds = new Set();
+    if (nextStep && nextStep.type === 'match' && Array.isArray(nextStep.pairs)) {
+      state.matchLeftOrder = shuffleArr(nextStep.pairs);
+      let r = shuffleArr(nextStep.pairs);
+      // Avoid identical top-to-bottom alignment
+      if (r.length > 1 && r.every((p, idx) => p.id === state.matchLeftOrder[idx].id)) {
+        r.push(r.shift());
+      }
+      state.matchRightOrder = r;
+    } else {
+      state.matchLeftOrder = [];
+      state.matchRightOrder = [];
+    }
     state.typedAnswer = '';
   }
 
@@ -694,11 +723,23 @@
     if (isComplete) {
       completedLessons.add(lesson.id);
       saveJSON(PROGRESS_KEY, Array.from(completedLessons));
+      const recapItems = buildLessonRecapItems(lesson);
+      const recapHTML = recapItems.length ? `
+        <div class="recap-label">Quick recap · Tap to hear</div>
+        <div class="recap-grid">
+          ${recapItems.map((it) => `
+            <button type="button" class="recap-chip" ${it.audioKey ? `data-play="${esc(it.audioKey)}"` : `data-sound-key="${esc(it.soundKey)}"`}>
+              <span class="rc-scr ${it.scriptCls || ''}" dir="rtl">${esc(it.script)}</span>
+              <span class="rc-sub">${esc(it.sub)}</span>
+            </button>`).join('')}
+        </div>` : '';
+
       stage.innerHTML = `
         <div class="open-card ${enterCls}">
           <div class="display-script script-hebrew" dir="rtl">שְׁלָם</div>
           <h2 class="display-english">${esc(lesson.title)}</h2>
           <p class="meta-line">Lesson complete.</p>
+          ${recapHTML}
         </div>`;
       nextBtn.textContent = 'Return to lessons';
       nextBtn.disabled = false;
@@ -724,6 +765,30 @@
         </div>`;
       nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
+    } else if (step.type === 'match') {
+      const leftHTML = state.matchLeftOrder.map((p) => {
+        const isDone = state.matchSolvedIds.has(p.id);
+        const isSel = state.matchLeftSel === p.id;
+        return `<button type="button" class="match-tile is-script ${isDone ? 'matched' : ''} ${isSel ? 'selected' : ''}" data-match-left="${esc(p.id)}" dir="rtl">${esc(p.left)}</button>`;
+      }).join('');
+      const rightHTML = state.matchRightOrder.map((p) => {
+        const isDone = state.matchSolvedIds.has(p.id);
+        const isSel = state.matchRightSel === p.id;
+        return `<button type="button" class="match-tile ${isDone ? 'matched' : ''} ${isSel ? 'selected' : ''}" data-match-right="${esc(p.id)}">${esc(p.right)}</button>`;
+      }).join('');
+
+      stage.innerHTML = `
+        <div class="open-card ${enterCls}">
+          <h2 class="step-prompt">${esc(step.prompt || 'Match the pairs')}</h2>
+          <p class="step-guide">Tap a letter, then its match</p>
+          <div class="match-grid">
+            <div class="match-col">${leftHTML}</div>
+            <div class="match-col">${rightHTML}</div>
+          </div>
+        </div>`;
+      const allDone = state.matchSolvedIds.size >= (step.pairs ? step.pairs.length : 0);
+      nextBtn.textContent = 'Continue';
+      nextBtn.disabled = !allDone;
     } else if (step.type === 'trace') {
       const strokeData = window.ARAMAIC_STROKES && window.ARAMAIC_STROKES[step.letter];
       if (strokeData && strokeData.audioKey) autoPlayKey = strokeData.audioKey;
@@ -1106,6 +1171,82 @@
     if (step.audioKey) playAudio(step.audioKey, 1.0);
   }
 
+  function buildLessonRecapItems(lesson) {
+    const items = [];
+    const seen = new Set();
+    function pushItem(obj) {
+      if (!obj.script || seen.has(obj.script) || items.length >= 6) return;
+      seen.add(obj.script);
+      items.push(obj);
+    }
+    (lesson.steps || []).forEach((s) => {
+      if (s.type === 'trace') {
+        const short = String(s.sound || '').split('·')[0].split('(')[0].trim();
+        pushItem({ script: s.letter, sub: short || s.name, soundKey: s.letter });
+      } else if (s.type === 'intro') {
+        pushItem({
+          script: s.script,
+          sub: String(s.english || '').split('/')[0].trim(),
+          audioKey: s.audioKey,
+          scriptCls: s.scriptType === 'syriac' ? 'script-syriac' : ''
+        });
+      } else if (s.type === 'breakdown') {
+        pushItem({ script: s.script, sub: String(s.english || s.phonetic).split('/')[0].trim(), audioKey: s.audioKey });
+      } else if (s.type === 'type') {
+        pushItem({ script: s.targetScript, sub: String(s.english || s.phonetic).split('/')[0].trim(), audioKey: s.audioKey });
+      }
+    });
+    // Fallback for practice/recap lessons made mostly of match/build/speak steps
+    if (items.length < 2) {
+      (lesson.steps || []).forEach((s) => {
+        if (s.type === 'match' && Array.isArray(s.pairs)) {
+          s.pairs.forEach((p) => pushItem({ script: p.left, sub: p.right, audioKey: p.audioKey, soundKey: p.soundKey || p.left }));
+        } else if (s.type === 'speak') {
+          pushItem({
+            script: s.script,
+            sub: String(s.english || '').slice(0, 28),
+            audioKey: s.audioKey,
+            scriptCls: s.scriptType === 'syriac' ? 'script-syriac' : ''
+          });
+        }
+      });
+    }
+    return items;
+  }
+
+  function evaluateMatchPair() {
+    if (!state.matchLeftSel || !state.matchRightSel) return;
+    const item = state.lessonQueue[state.stepIndex];
+    if (!item || item.step.type !== 'match') return;
+    const stage = document.getElementById('lesson-stage');
+    const lId = state.matchLeftSel;
+    const rId = state.matchRightSel;
+    const lEl = stage.querySelector(`[data-match-left="${CSS.escape(lId)}"]`);
+    const rEl = stage.querySelector(`[data-match-right="${CSS.escape(rId)}"]`);
+
+    state.matchLeftSel = null;
+    state.matchRightSel = null;
+
+    if (lId === rId) {
+      state.matchSolvedIds.add(lId);
+      if (lEl) { lEl.classList.remove('selected', 'wrong'); lEl.classList.add('matched'); }
+      if (rEl) { rEl.classList.remove('selected', 'wrong'); rEl.classList.add('matched'); }
+      if (state.matchSolvedIds.size >= item.step.pairs.length) {
+        state.stepSolved = true;
+        showFeedback('good', 'All matched!');
+        const nb = document.getElementById('lesson-next-btn');
+        if (nb) nb.disabled = false;
+      }
+    } else {
+      if (lEl) { lEl.classList.remove('selected'); lEl.classList.add('wrong'); }
+      if (rEl) { rEl.classList.remove('selected'); rEl.classList.add('wrong'); }
+      setTimeout(() => {
+        if (lEl) lEl.classList.remove('wrong');
+        if (rEl) rEl.classList.remove('wrong');
+      }, 380);
+    }
+  }
+
   document.getElementById('lesson-stage').addEventListener('click', (e) => {
     const playBtn = e.target.closest('[data-play]');
     if (playBtn) { playAudio(playBtn.dataset.play, Number(playBtn.dataset.rate || 1), playBtn); return; }
@@ -1113,6 +1254,36 @@
     const soundBtn = e.target.closest('[data-sound-key]');
     if (soundBtn) {
       playLetterKeySound(soundBtn.dataset.soundKey);
+      return;
+    }
+
+    const matchL = e.target.closest('[data-match-left]');
+    if (matchL) {
+      const id = matchL.dataset.matchLeft;
+      if (state.matchSolvedIds.has(id)) return;
+      const item = state.lessonQueue[state.stepIndex];
+      const pair = item && item.step.pairs ? item.step.pairs.find((p) => p.id === id) : null;
+      if (pair) {
+        if (pair.audioKey) playAudio(pair.audioKey, 1.0);
+        else playLetterKeySound(pair.soundKey || pair.left);
+      }
+      const stage = document.getElementById('lesson-stage');
+      stage.querySelectorAll('[data-match-left].selected').forEach((b) => b.classList.remove('selected'));
+      state.matchLeftSel = id;
+      matchL.classList.add('selected');
+      evaluateMatchPair();
+      return;
+    }
+
+    const matchR = e.target.closest('[data-match-right]');
+    if (matchR) {
+      const id = matchR.dataset.matchRight;
+      if (state.matchSolvedIds.has(id)) return;
+      const stage = document.getElementById('lesson-stage');
+      stage.querySelectorAll('[data-match-right].selected').forEach((b) => b.classList.remove('selected'));
+      state.matchRightSel = id;
+      matchR.classList.add('selected');
+      evaluateMatchPair();
       return;
     }
 

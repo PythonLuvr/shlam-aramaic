@@ -810,6 +810,113 @@ h1, h2, h3 {
   line-height: 1.25;
 }
 
+/* Match Pairs Step */
+.match-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  max-width: 360px;
+  margin: 0.75rem auto 0.25rem;
+}
+
+.match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.match-tile {
+  min-height: 54px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.14s ease, border-color 0.14s ease, opacity 0.2s ease;
+}
+
+.match-tile.is-script {
+  font-family: var(--font-hebrew);
+  font-size: 1.85rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.match-tile.selected {
+  background: var(--sage-tint);
+  border-color: var(--sage);
+  box-shadow: 0 0 0 2px rgba(78, 110, 80, 0.2);
+}
+
+.match-tile.matched {
+  background: var(--sage-tint);
+  border-color: var(--sage-light);
+  color: var(--sage);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.match-tile.wrong {
+  background: var(--err-bg);
+  border-color: var(--err);
+  color: var(--err);
+}
+
+/* End-of-Lesson Quick Recap */
+.recap-label {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  margin: 1.2rem 0 0.55rem;
+}
+
+.recap-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.recap-chip {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  min-width: 78px;
+  cursor: pointer;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.recap-chip:hover, .recap-chip:active {
+  background: var(--sage-tint);
+  border-color: var(--sage);
+}
+
+.rc-scr {
+  font-family: var(--font-hebrew);
+  font-size: 1.55rem;
+  line-height: 1.2;
+}
+
+.rc-sub {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--sage);
+  font-weight: 500;
+}
+
 /* Lesson Footer */
 .lesson-footer {
   max-width: 560px;
