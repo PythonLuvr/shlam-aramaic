@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shlam-aramaic-v2';
+const CACHE_NAME = 'shlam-aramaic-v3';
 const ASSETS = [
   './',
   './index.html',

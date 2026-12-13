@@ -155,38 +155,183 @@ h1, h2, h3 {
 .unit-path {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 0.75rem;
 }
 
 .unit-block {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.55rem;
 }
 
 .unit-banner {
-  background: var(--sage);
-  color: #fdfcf8;
+  width: 100%;
+  text-align: left;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  color: var(--ink);
   border-radius: var(--radius);
-  padding: 0.95rem 1.1rem;
+  padding: 1rem 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  font-family: var(--font-mono);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.unit-banner.open {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #fdfcf8;
+}
+
+.unit-banner.open .unit-kicker,
+.unit-banner.open p,
+.unit-banner.open .unit-count {
+  color: rgba(253, 252, 248, 0.88);
+}
+
+.unit-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.unit-count {
+  font-size: 0.72rem;
+  color: var(--sage);
+  background: var(--sage-tint);
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+}
+
+.unit-banner.open .unit-count {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.unit-chev {
+  font-size: 0.85rem;
+  transition: transform 0.2s ease;
+}
+
+.unit-banner.open .unit-chev {
+  transform: rotate(180deg);
+}
+
+.unit-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-left: 0.45rem;
 }
 
 .unit-kicker {
   font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.85;
+  color: var(--sage);
 }
 
 .unit-banner h2 {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   margin-top: 0.15rem;
 }
 
 .unit-banner p {
   margin: 0.2rem 0 0;
-  font-size: 0.76rem;
-  opacity: 0.9;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+/* Writing / Tracing Canvas */
+.trace-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0.9rem auto 0.6rem;
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.trace-guide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-hebrew);
+  font-size: 8.5rem;
+  color: var(--sage);
+  opacity: 0.16;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+}
+
+.trace-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  display: block;
+}
+
+/* Typing / Spelling Drill */
+.type-input {
+  width: 100%;
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 0.7rem 1rem;
+  font-family: var(--font-hebrew);
+  font-size: 2rem;
+  text-align: center;
+  color: var(--ink);
+  outline: none;
+  margin: 0.75rem 0;
+}
+
+.type-input:focus {
+  border-color: var(--sage);
+}
+
+.keypad {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.key-btn {
+  min-width: 46px;
+  height: 46px;
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-family: var(--font-hebrew);
+  font-size: 1.55rem;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.key-btn:active {
+  background: var(--sage-tint);
+  border-color: var(--sage);
+}
+
+.key-back {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  padding: 0 0.75rem;
+  color: var(--ink-soft);
 }
 
 .lesson-node {

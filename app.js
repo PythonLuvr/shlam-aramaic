@@ -14,6 +14,7 @@
 
   const state = {
     tab: 'learn',
+    openUnitId: null, // All units collapsed by default; tap a unit to expand its lessons
     selectedPrayerId: window.ARAMAIC_PRAYERS[0].id,
     deck: 'prayer',
     currentCard: null,
@@ -25,6 +26,7 @@
     stepChecked: false,
     mcqPick: null,
     buildChosen: [], // array of { poolIdx, script, phonetic }
+    typedAnswer: '',
   };
 
   let currentAudio = null;
@@ -107,7 +109,7 @@
     btn.addEventListener('click', () => setTab(btn.dataset.tab));
   });
 
-  // ==================== LEARN PATH ====================
+  // ==================== LEARN PATH (COLLAPSIBLE UNITS) ====================
   function renderLearnPath() {
     const allLessons = window.ARAMAIC_UNITS.flatMap((u) => u.lessons);
     const doneCount = allLessons.filter((l) => completedLessons.has(l.id)).length;
@@ -122,32 +124,54 @@
     container.innerHTML = '';
 
     window.ARAMAIC_UNITS.forEach((unit) => {
+      const unitDone = unit.lessons.filter((l) => completedLessons.has(l.id)).length;
+      const isOpen = state.openUnitId === unit.id;
+
       const block = document.createElement('div');
       block.className = 'unit-block';
-      block.innerHTML = `
-        <div class="unit-banner">
+
+      const banner = document.createElement('button');
+      banner.className = 'unit-banner' + (isOpen ? ' open' : '');
+      banner.setAttribute('aria-expanded', String(isOpen));
+      banner.innerHTML = `
+        <div>
           <div class="unit-kicker">Unit ${unit.number}</div>
           <h2>${esc(unit.title)}</h2>
           <p>${esc(unit.subtitle)}</p>
+        </div>
+        <div class="unit-banner-right">
+          <span class="unit-count">${unitDone}/${unit.lessons.length}</span>
+          <span class="unit-chev">▾</span>
         </div>`;
-
-      unit.lessons.forEach((lesson, idx) => {
-        const isDone = completedLessons.has(lesson.id);
-        const isNext = nextLesson && nextLesson.id === lesson.id;
-        const btn = document.createElement('button');
-        btn.className = 'lesson-node' + (isDone ? ' done' : '') + (isNext ? ' next-up' : '');
-        btn.innerHTML = `
-          <div class="lesson-node-left">
-            <span class="node-dot">${isDone ? '✓' : idx + 1}</span>
-            <div>
-              <span class="node-title">${esc(lesson.title)}</span>
-              <span class="node-sub">${esc(lesson.subtitle)}</span>
-            </div>
-          </div>
-          <span class="node-go">${isDone ? 'Practice' : isNext ? 'Start →' : 'Open'}</span>`;
-        btn.addEventListener('click', () => startLesson(lesson));
-        block.appendChild(btn);
+      banner.addEventListener('click', () => {
+        state.openUnitId = isOpen ? null : unit.id;
+        renderLearnPath();
       });
+      block.appendChild(banner);
+
+      if (isOpen) {
+        const list = document.createElement('div');
+        list.className = 'unit-lessons';
+        unit.lessons.forEach((lesson, idx) => {
+          const isDone = completedLessons.has(lesson.id);
+          const isNext = nextLesson && nextLesson.id === lesson.id;
+          const btn = document.createElement('button');
+          btn.className = 'lesson-node' + (isDone ? ' done' : '') + (isNext ? ' next-up' : '');
+          btn.innerHTML = `
+            <div class="lesson-node-left">
+              <span class="node-dot">${isDone ? '✓' : idx + 1}</span>
+              <div>
+                <span class="node-title">${esc(lesson.title)}</span>
+                <span class="node-sub">${esc(lesson.subtitle)}</span>
+              </div>
+            </div>
+            <span class="node-go">${isDone ? 'Practice' : isNext ? 'Start →' : 'Open'}</span>`;
+          btn.addEventListener('click', () => startLesson(lesson));
+          list.appendChild(btn);
+        });
+        block.appendChild(list);
+      }
+
       container.appendChild(block);
     });
   }
@@ -159,6 +183,7 @@
     state.stepChecked = false;
     state.mcqPick = null;
     state.buildChosen = [];
+    state.typedAnswer = '';
     document.getElementById('lesson-overlay').classList.remove('hidden');
     renderLessonStep();
   }
@@ -168,6 +193,54 @@
     state.activeLesson = null;
     document.getElementById('lesson-overlay').classList.add('hidden');
     renderLearnPath();
+  }
+
+  function stripVowels(str) {
+    // Strip Hebrew/Aramaic niqqud & cantillation marks (U+0591-U+05C7) and spaces/punctuation
+    return String(str || '').replace(/[\u0591-\u05C7\s\-־]/g, '');
+  }
+
+  function initTraceCanvas() {
+    const canvas = document.getElementById('trace-canvas');
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = 220 * dpr;
+    canvas.height = 220 * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--sage').trim() || '#4e6e50';
+
+    let drawing = false;
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    canvas.addEventListener('pointerdown', (e) => {
+      drawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    const stop = () => { drawing = false; };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+
+    const clearBtn = document.getElementById('trace-clear');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        ctx.clearRect(0, 0, 220, 220);
+      });
+    }
   }
 
   function renderLessonStep() {
@@ -195,7 +268,7 @@
           <span class="step-label">Lesson Complete</span>
           <div class="big-script script-hebrew" dir="rtl">שְׁלָם</div>
           <h2 class="big-english">${esc(lesson.title)}</h2>
-          <p class="muted-sm">Well done. These words and structures are now part of your foundation.</p>
+          <p class="muted-sm">Well done. These letters, words, and patterns are now part of your foundation.</p>
         </div>`;
       nextBtn.textContent = 'Back to Path';
       nextBtn.disabled = false;
@@ -219,6 +292,46 @@
         </div>`;
       nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
+    } else if (step.type === 'trace') {
+      stage.innerHTML = `
+        <div class="lesson-card">
+          <span class="step-label">Write the Letter</span>
+          <h2 class="step-prompt">${esc(step.name)} — ${esc(step.sound)}</h2>
+          <div class="trace-wrap">
+            <div class="trace-guide" dir="rtl">${esc(step.letter)}</div>
+            <canvas id="trace-canvas" class="trace-canvas"></canvas>
+          </div>
+          <p class="muted-xs">${esc(step.hint || 'Trace the letter with your finger or mouse.')}</p>
+          <button id="trace-clear" class="btn-ghost" style="margin-top:0.4rem;">Clear &amp; trace again</button>
+        </div>`;
+      initTraceCanvas();
+      nextBtn.textContent = 'Continue';
+      nextBtn.disabled = false;
+    } else if (step.type === 'type') {
+      const keysHTML = (step.keys || []).map((k) =>
+        `<button class="key-btn" data-key="${esc(k)}" ${state.stepChecked ? 'disabled' : ''}>${esc(k)}</button>`
+      ).join('') + `<button class="key-btn key-back" data-key-back ${state.stepChecked ? 'disabled' : ''}>⌫</button>`;
+
+      stage.innerHTML = `
+        <div class="lesson-card">
+          <span class="step-label">Type in Aramaic</span>
+          <h2 class="step-prompt">${esc(step.prompt)}</h2>
+          ${prefs.phonetics ? `<div class="big-phonetic">${esc(step.phonetic)}</div>` : ''}
+          ${audioButtonsHTML(step.audioKey)}
+          <input id="type-input" class="type-input" dir="rtl" lang="arc" autocomplete="off" spellcheck="false"
+                 placeholder="Tap keys below or use Hebrew keyboard"
+                 value="${esc(state.typedAnswer)}" ${state.stepChecked ? 'disabled' : ''}>
+          <div class="keypad">${keysHTML}</div>
+        </div>`;
+      const inp = document.getElementById('type-input');
+      if (inp) {
+        inp.addEventListener('input', () => {
+          state.typedAnswer = inp.value;
+          nextBtn.disabled = !state.stepChecked && state.typedAnswer.trim().length === 0;
+        });
+      }
+      nextBtn.textContent = state.stepChecked ? 'Continue' : 'Check';
+      nextBtn.disabled = !state.stepChecked && state.typedAnswer.trim().length === 0;
     } else if (step.type === 'intro') {
       stage.innerHTML = `
         <div class="lesson-card">
@@ -308,6 +421,21 @@
       playAudio(playBtn.dataset.play, Number(playBtn.dataset.rate || 1), playBtn);
       return;
     }
+    const keyBtn = e.target.closest('[data-key]');
+    if (keyBtn && !state.stepChecked) {
+      state.typedAnswer += keyBtn.dataset.key;
+      const inp = document.getElementById('type-input');
+      if (inp) inp.value = state.typedAnswer;
+      document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
+      return;
+    }
+    if (e.target.closest('[data-key-back]') && !state.stepChecked) {
+      state.typedAnswer = state.typedAnswer.slice(0, -1);
+      const inp = document.getElementById('type-input');
+      if (inp) inp.value = state.typedAnswer;
+      document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
+      return;
+    }
     const mcqBtn = e.target.closest('[data-mcq]');
     if (mcqBtn && !state.stepChecked) {
       state.mcqPick = mcqBtn.dataset.mcq;
@@ -339,20 +467,26 @@
     const step = lesson.steps[state.stepIndex];
     const fb = document.getElementById('lesson-feedback');
 
-    if ((step.type === 'mcq' || step.type === 'build') && !state.stepChecked) {
+    if ((step.type === 'mcq' || step.type === 'build' || step.type === 'type') && !state.stepChecked) {
       state.stepChecked = true;
       let isRight = false;
       if (step.type === 'mcq') {
         isRight = state.mcqPick === step.answer;
-      } else {
+      } else if (step.type === 'build') {
         const built = state.buildChosen.map((c) => c.script).join(' ');
         isRight = built === step.answerTokens.join(' ');
+      } else if (step.type === 'type') {
+        isRight = stripVowels(state.typedAnswer) === stripVowels(step.targetConsonants);
       }
       renderLessonStep();
       fb.className = 'lesson-feedback ' + (isRight ? 'good' : 'bad');
       fb.textContent = isRight
-        ? 'Correct!'
-        : (step.type === 'mcq' ? `Answer: ${step.answer}` : `Answer: ${step.fullScript} (${step.fullPhonetic})`);
+        ? (step.type === 'type' ? `Correct! ${step.targetScript} (${step.phonetic})` : 'Correct!')
+        : (step.type === 'mcq'
+            ? `Answer: ${step.answer}`
+            : step.type === 'type'
+              ? `Spelling: ${step.targetScript} (${step.targetConsonants})`
+              : `Answer: ${step.fullScript} (${step.fullPhonetic})`);
       if (step.audioKey) playAudio(step.audioKey, 1.0);
       return;
     }
@@ -361,6 +495,7 @@
     state.stepChecked = false;
     state.mcqPick = null;
     state.buildChosen = [];
+    state.typedAnswer = '';
     renderLessonStep();
   });
 
