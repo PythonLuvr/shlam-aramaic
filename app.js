@@ -56,6 +56,8 @@
     matchSolvedIds: new Set(),
     matchLeftOrder: [],
     matchRightOrder: [],
+    dictCat: 'all',
+    dictQuery: '',
     typedAnswer: '',
   };
 
@@ -134,6 +136,7 @@
     if (name === 'learn') renderLearnPath();
     if (name === 'pray') renderPrayer();
     if (name === 'review') renderFlashcard();
+    if (name === 'dictionary') renderDictionary();
   }
 
   document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -868,6 +871,7 @@
     if (isComplete) {
       completedLessons.add(lesson.id);
       saveJSON(PROGRESS_KEY, Array.from(completedLessons));
+      syncProgress();
       const recapItems = buildLessonRecapItems(lesson);
       const recapHTML = recapItems.length ? `
         <div class="recap-label">Quick recap · Tap to hear</div>
@@ -1949,6 +1953,7 @@
     };
     myPrayers.unshift(entry);
     saveJSON(MY_PRAYERS_KEY, myPrayers);
+    syncProgress();
     e.target.reset();
     document.getElementById('my-prayer-modal').classList.add('hidden');
     state.openPrayerId = entry.id;
@@ -1959,6 +1964,7 @@
     if (!confirm('Delete this personal prayer?')) return;
     myPrayers = myPrayers.filter((p) => p.id !== state.openPrayerId);
     saveJSON(MY_PRAYERS_KEY, myPrayers);
+    syncProgress({ replacePrayers: true });
     state.openPrayerId = null;
     renderPrayer();
   });
@@ -2145,6 +2151,7 @@
       const interval = q === 1 ? 0 : q === 3 ? (prev.interval ? Math.round(prev.interval * 1.8) : 2) : (prev.interval ? Math.round(prev.interval * 2.5) : 5);
       srs[id] = { interval, nextDue: q === 1 ? Date.now() + 60000 : Date.now() + interval * DAY };
       saveJSON(SRS_KEY, srs);
+      syncProgress();
       state.dailyCount += 1;
       renderFlashcard();
     });
@@ -2171,18 +2178,236 @@
         if (Array.isArray(d.lessons)) { completedLessons.clear(); d.lessons.forEach((id) => completedLessons.add(id)); saveJSON(PROGRESS_KEY, Array.from(completedLessons)); }
         if (d.srs) { srs = d.srs; saveJSON(SRS_KEY, srs); }
         if (Array.isArray(d.myPrayers)) { myPrayers = d.myPrayers; saveJSON(MY_PRAYERS_KEY, myPrayers); }
+        syncProgress();
         renderLearnPath(); renderFlashcard(); renderPrayer();
+        if (state.tab === 'dictionary') renderDictionary();
       } catch { alert('Invalid progress file.'); }
     };
     r.readAsText(f);
   });
 
   document.getElementById('reset-progress').addEventListener('click', () => {
-    if (confirm('Reset lesson and flashcard progress on this device?')) {
+    if (confirm('Reset lesson and flashcard progress across your synced devices?')) {
       completedLessons.clear(); srs = {}; state.dailyCount = 0;
       saveJSON(PROGRESS_KEY, []); saveJSON(SRS_KEY, {});
+      syncProgress({ reset: true });
       renderLearnPath(); renderFlashcard();
+      if (state.tab === 'dictionary') renderDictionary();
     }
+  });
+
+  // ==================== DICTIONARY TAB ====================
+  function classifyDictWord(entry) {
+    const en = String(entry.english || '').toLowerCase();
+    const ctx = lookupWordContext(entry.script);
+    if (ctx && (ctx.tone === 'Holy' || ctx.tone === 'Prayer')) return 'god';
+    if (/\b(god|lord|holy|most high|pray|bless|praise|mercy|grace|hallow|angel|dominion|glory|honor|thanks|worship|deliver|save|son of man|kingdom|abba)\b/.test(en)) return 'god';
+    if (/\b(father|mother|son|daughter|brother|man|woman|king|queen|people|nation|servant|slave|governor|sage|wise man|you|i\b|he\b|we\b|us\b|me\b|ancestor|friend|hand|heart|eye|head|face|mouth|knee)\b/.test(en)) return 'people';
+    if (/^(to |give|hear|listen|bless|seek|ask|say|speak|see|walk|rise|stand|know|write|come|go|enter|serve|make|show|able|rose|said|praying|seeking|walking|seeing|giving|praising|will )/.test(en)) return 'verbs';
+    if (/\b(heaven|sky|earth|land|world|day|night|time|season|moment|year|eternity|forever|house|temple|stone|fire|water|wind|spirit|light|way|path|city|wall|river|gold|silver|bronze|iron|tree|bread|food|lion|beast|cloud)\b/.test(en)) return 'world';
+    return 'other';
+  }
+
+  const DICTIONARY_ENTRIES = (function buildDictionaryEntries() {
+    const byKey = new Map();
+
+    function upsert(obj) {
+      if (!obj.script || !obj.english) return;
+      const key = stripVowels(obj.script) || obj.script;
+      const prev = byKey.get(key);
+      if (!prev) {
+        byKey.set(key, { ...obj, cat: classifyDictWord(obj) });
+      } else {
+        // Prefer richer audioKey, cleaner phonetic, and lesson intro metadata
+        if (!prev.audioKey && obj.audioKey) prev.audioKey = obj.audioKey;
+        if (obj.fromLesson && !prev.fromLesson) {
+          prev.script = obj.script;
+          prev.phonetic = obj.phonetic || prev.phonetic;
+          prev.english = obj.english || prev.english;
+          prev.fromLesson = true;
+          prev.lessonIds = obj.lessonIds;
+          prev.cat = classifyDictWord(prev);
+        } else if (obj.lessonIds) {
+          prev.lessonIds = Array.from(new Set([...(prev.lessonIds || []), ...obj.lessonIds]));
+        }
+      }
+    }
+
+    // 1. All words introduced in Units 0-11 (rich audio + lesson tracking)
+    (window.ARAMAIC_UNITS || []).forEach((u) => {
+      u.lessons.forEach((l) => {
+        l.steps.forEach((s) => {
+          if (s.type === 'intro' || s.type === 'breakdown') {
+            upsert({
+              script: s.script,
+              scriptType: s.scriptType || 'hebrew',
+              phonetic: s.phonetic || '',
+              english: s.english || '',
+              audioKey: s.audioKey || '',
+              source: s.note || l.title,
+              fromLesson: true,
+              lessonIds: [l.id]
+            });
+          }
+        });
+      });
+    });
+
+    // 2. All verified glossary & prayer-core entries in ARAMAIC_VOCAB
+    (window.ARAMAIC_VOCAB || []).forEach((v) => {
+      upsert({
+        script: v.aramaic,
+        scriptType: v.scriptType || 'hebrew',
+        phonetic: v.phonetic || '',
+        english: v.english || '',
+        audioKey: v.audioKey || '',
+        source: v.source || '',
+        fromLesson: false,
+        lessonIds: []
+      });
+    });
+
+    return Array.from(byKey.values()).sort((a, b) => a.english.localeCompare(b.english));
+  })();
+
+  function isDictEntryLearned(entry) {
+    return Array.isArray(entry.lessonIds) && entry.lessonIds.some((id) => completedLessons.has(id));
+  }
+
+  function renderDictionary() {
+    const q = (state.dictQuery || '').trim().toLowerCase();
+    const qBare = stripVowels(q);
+    const cat = state.dictCat || 'all';
+
+    const filtered = DICTIONARY_ENTRIES.filter((entry) => {
+      if (cat === 'learned' && !isDictEntryLearned(entry)) return false;
+      if (cat !== 'all' && cat !== 'learned' && entry.cat !== cat) return false;
+      if (!q) return true;
+      if (entry.english.toLowerCase().includes(q)) return true;
+      if (entry.phonetic.toLowerCase().includes(q)) return true;
+      if (entry.script.includes(q)) return true;
+      if (qBare && stripVowels(entry.script).includes(qBare)) return true;
+      return false;
+    });
+
+    const countEl = document.getElementById('dict-count');
+    const listEl = document.getElementById('dict-list');
+    if (!countEl || !listEl) return;
+
+    countEl.textContent = `${filtered.length} word${filtered.length === 1 ? '' : 's'}${cat === 'learned' ? ' learned so far' : ''}`;
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="index-empty">${cat === 'learned' ? 'Complete a lesson to see your learned words here.' : 'No matching words found.'}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((entry, idx) => {
+      const ctx = lookupWordContext(entry.script);
+      const cls = entry.scriptType === 'syriac' ? 'script-syriac' : '';
+      return `
+        <button type="button" class="dict-row" data-dict-idx="${idx}">
+          <div class="dict-left">
+            <span class="dict-en">${esc(entry.english)}</span>
+            <span class="dict-ph">${esc(entry.phonetic)}</span>
+            ${ctx ? `<span class="dict-meta">· ${esc(ctx.gender)} · ${esc(ctx.tone)}</span>` : ''}
+          </div>
+          <div class="dict-right">
+            <span class="dict-scr ${cls}" dir="rtl">${esc(entry.script)}</span>
+            ${entry.audioKey ? `<span class="dict-audio-dot" aria-hidden="true">${SVG.play}</span>` : ''}
+          </div>
+        </button>`;
+    }).join('');
+
+    listEl._filtered = filtered;
+  }
+
+  const dictSearchEl = document.getElementById('dict-search');
+  if (dictSearchEl) {
+    dictSearchEl.addEventListener('input', () => {
+      state.dictQuery = dictSearchEl.value;
+      renderDictionary();
+    });
+  }
+
+  document.querySelectorAll('[data-dcat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-dcat]').forEach((x) => x.classList.remove('active'));
+      btn.classList.add('active');
+      state.dictCat = btn.dataset.dcat;
+      renderDictionary();
+    });
+  });
+
+  const dictListEl = document.getElementById('dict-list');
+  if (dictListEl) {
+    dictListEl.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-dict-idx]');
+      if (!row || !dictListEl._filtered) return;
+      const entry = dictListEl._filtered[Number(row.dataset.dictIdx)];
+      if (!entry) return;
+      if (entry.audioKey) playAudio(entry.audioKey, 1.0);
+      openWordSheet({
+        script: entry.script,
+        phonetic: entry.phonetic,
+        meaning: entry.english,
+        root: '',
+        note: entry.source || ''
+      }, entry.scriptType === 'syriac' ? 'script-syriac' : 'script-hebrew');
+    });
+  }
+
+  // ==================== CROSS-DEVICE SYNC (HOMELAB CT117 /api/progress) ====================
+  let syncInFlight = false;
+
+  async function syncProgress(opts = {}) {
+    if (syncInFlight || !location.protocol.startsWith('http')) return;
+    syncInFlight = true;
+    const statusEl = document.getElementById('sync-status');
+    try {
+      const resp = await fetch('./api/progress', {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lessons: Array.from(completedLessons),
+          srs,
+          myPrayers,
+          reset: !!opts.reset,
+          replacePrayers: !!opts.replacePrayers
+        })
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (Array.isArray(data.lessons)) {
+        const before = completedLessons.size;
+        completedLessons.clear();
+        data.lessons.forEach((id) => completedLessons.add(id));
+        saveJSON(PROGRESS_KEY, Array.from(completedLessons));
+        if (completedLessons.size !== before && state.tab === 'learn') renderLearnPath();
+      }
+      if (data.srs && typeof data.srs === 'object') {
+        srs = data.srs;
+        saveJSON(SRS_KEY, srs);
+      }
+      if (Array.isArray(data.myPrayers)) {
+        myPrayers = data.myPrayers;
+        saveJSON(MY_PRAYERS_KEY, myPrayers);
+        if (state.tab === 'pray' && !state.openPrayerId) renderPrayer();
+      }
+      if (state.tab === 'dictionary') renderDictionary();
+      if (statusEl) {
+        statusEl.textContent = 'Synced across your devices';
+        statusEl.classList.remove('hidden');
+      }
+    } catch {
+      // Offline or static GitHub Pages host — stay quietly on localStorage
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncProgress();
   });
 
   // ==================== REFERENCE SHEET ====================
@@ -2214,7 +2439,7 @@
       body.innerHTML = `
         <div class="mini-card" style="margin-bottom:0.5rem;"><strong>Biblical Aramaic Basic Grammar (PDF)</strong><p class="footnote">John Pappas, Th.M., Th.D. — Glossary, Alphabet, Vowels, Pronouns, Nouns, Adjectives &amp; Verbs.</p></div>
         <div class="mini-card" style="margin-bottom:0.5rem;"><strong>Franz Rosenthal — A Grammar of Biblical Aramaic</strong><p class="footnote">Standard academic reference grammar.</p></div>
-        <div class="mini-card" style="margin-bottom:0.5rem;"><strong>Masoretic Biblical Aramaic (Daniel)</strong><p class="footnote">Westminster Leningrad Codex (Daniel 2:20–23, 4:31–32, 6:27–28).</p></div>
+        <div class="mini-card" style="margin-bottom:0.5rem;"><strong>Masoretic Biblical Aramaic (Daniel)</strong><p class="footnote">Westminster Leningrad Codex (Daniel 2:20–23, 4:31–32, 6:27–28, 7:13–14).</p></div>
         <div class="mini-card" style="margin-bottom:0.5rem;"><strong>Peshitta.org &amp; Dukhrana (SEDRA)</strong><p class="footnote">Matthew 6:9–13 (The Lord's Prayer — Abun d-bashmayo).</p></div>
         <div class="mini-card"><strong>Audio</strong><p class="footnote">Human recitation of Abun d-bashmayo (CC0 Public Domain, Wikimedia Commons); lesson word &amp; sentence clips rendered with Microsoft Neural he-IL-AvriNeural.</p></div>`;
     }
@@ -2242,4 +2467,5 @@
 
   applyPrefs();
   renderLearnPath();
+  syncProgress();
 })();

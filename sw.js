@@ -1,9 +1,9 @@
-const CACHE_NAME = 'shlam-aramaic-v25';
+const CACHE_NAME = 'shlam-aramaic-v26';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=24',
-  './app.js?v=25',
+  './styles.css?v=26',
+  './app.js?v=26',
   './manifest.json',
   './data/journey_art.js?v=25',
   './data/strokes.js?v=16',
@@ -29,6 +29,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
+  if (url.pathname.startsWith('/api/')) return;
   if (event.request.method !== 'GET') return;
 
   // Audio & era illustrations: cache-first for instant offline playback
