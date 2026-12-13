@@ -230,12 +230,13 @@ window.ARAMAIC_UNITS = [
           },
           {
             type: 'type',
-            prompt: 'Spell "Peace" from memory',
+            prompt: 'Write "Peace" from memory',
             english: 'Peace',
             targetScript: 'שְׁלָם',
             targetConsonants: 'שלם',
             phonetic: 'sh-LAM',
             audioKey: 'shlam',
+            preferWrite: true,
             keys: ['ש', 'ל', 'ם', 'א', 'ה', 'ב']
           },
           {
@@ -432,12 +433,13 @@ window.ARAMAIC_UNITS = [
           },
           {
             type: 'type',
-            prompt: 'Type "My God" (e-la-HI)',
+            prompt: 'Write "My God" (e-la-HI)',
             english: 'My God',
             targetScript: 'אֱלָהִי',
             targetConsonants: 'אלהי',
             phonetic: 'e-la-HI',
             audioKey: 'elahi',
+            preferWrite: true,
             keys: ['א', 'ל', 'ה', 'י', 'מ', 'ר']
           },
           {

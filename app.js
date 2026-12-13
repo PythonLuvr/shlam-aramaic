@@ -47,6 +47,10 @@
     buildChosen: [],
     showBuildHints: false,
     hideTraceArrows: false,
+    typeInputMode: 'type', // 'type' | 'write'
+    showWordOutline: false,
+    wordWriteRevealed: false,
+    wordCanvasHasInk: false,
     typedAnswer: '',
   };
 
@@ -399,7 +403,7 @@
     if (autoPlayTimer) { clearTimeout(autoPlayTimer); autoPlayTimer = null; }
   }
 
-  function resetStepInteractionState() {
+  function resetStepInteractionState(nextStep = null) {
     state.stepSolved = false;
     state.stepAttemptedWrong = false;
     state.mcqPick = null;
@@ -407,6 +411,10 @@
     state.buildChosen = [];
     state.showBuildHints = false;
     state.hideTraceArrows = false;
+    state.typeInputMode = (nextStep && nextStep.preferWrite) ? 'write' : 'type';
+    state.showWordOutline = false;
+    state.wordWriteRevealed = false;
+    state.wordCanvasHasInk = false;
     state.typedAnswer = '';
   }
 
@@ -414,7 +422,7 @@
     state.activeLesson = lesson;
     state.lessonQueue = lesson.steps.map((step) => ({ step, isRetry: false, missedOnce: false }));
     state.stepIndex = 0;
-    resetStepInteractionState();
+    resetStepInteractionState(state.lessonQueue[0] ? state.lessonQueue[0].step : null);
     document.getElementById('lesson-overlay').classList.remove('hidden');
     renderLessonStep(true);
   }
@@ -591,6 +599,72 @@
     }
   }
 
+  function initWordWriteCanvas() {
+    const canvas = document.getElementById('word-trace-canvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(240, Math.round(rect.width || 310));
+    const h = Math.max(120, Math.round(rect.height || 152));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--sage').trim() || '#4e6e50';
+
+    let drawing = false;
+    const getPos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    canvas.addEventListener('pointerdown', (e) => {
+      drawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      if (!state.wordCanvasHasInk) {
+        state.wordCanvasHasInk = true;
+        const nb = document.getElementById('lesson-next-btn');
+        if (nb) nb.disabled = false;
+      }
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    const stop = () => { drawing = false; };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+
+    const clearBtn = document.getElementById('word-clear');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        ctx.clearRect(0, 0, w, h);
+        state.wordCanvasHasInk = false;
+        if (!state.wordWriteRevealed && !state.stepSolved) {
+          const nb = document.getElementById('lesson-next-btn');
+          if (nb) nb.disabled = true;
+        }
+      });
+    }
+
+    const outlineBtn = document.getElementById('word-toggle-outline');
+    if (outlineBtn) {
+      outlineBtn.addEventListener('click', () => {
+        state.showWordOutline = !state.showWordOutline;
+        const g = document.getElementById('word-trace-guide');
+        if (g) g.classList.toggle('hidden', !state.showWordOutline);
+        outlineBtn.textContent = state.showWordOutline ? 'Hide outline' : 'Show outline';
+      });
+    }
+  }
+
   function renderLessonStep(isNewStep = false) {
     cancelStepTimers();
     const lesson = state.activeLesson;
@@ -699,55 +773,90 @@
       nextBtn.disabled = false;
     } else if (step.type === 'type') {
       if (step.audioKey) autoPlayKey = step.audioKey;
-      const vowelBtnsHTML = getVowelButtonsForTarget(step.targetScript).map((v) => `
-        <button type="button" class="vowel-btn" data-vowel="${v.cls}" data-vowel-mark="${esc(v.mark)}" aria-label="Vowel ${v.label}">
-          <span class="vb-mark">◌${v.mark}</span>
-          <span class="vb-lbl">${v.label}</span>
-        </button>`).join('');
-
-      const keysHTML = (step.keys || []).map((k) =>
-        `<button type="button" class="key-btn" data-key="${esc(k)}">${esc(k)}</button>`
-      ).join('') + `<button type="button" class="key-btn key-back" data-key-back ${state.stepSolved ? 'disabled' : ''}>⌫</button>`;
-
-      stage.innerHTML = `
-        <div class="open-card ${enterCls}">
-          ${retryBadgeHTML}
-          <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          <p class="step-guide">Tap a letter, then a vowel mark</p>
-          ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
-          ${audioButtonsHTML(step.audioKey)}
-          <input id="type-input" class="type-input" dir="rtl" lang="arc" autocomplete="off" spellcheck="false"
-                 placeholder="Type here" value="${esc(state.typedAnswer)}" ${state.stepSolved ? 'disabled' : ''}>
-          <div class="vowel-bar" aria-label="Vowel marks">${vowelBtnsHTML}</div>
-          <div class="keypad">${keysHTML}</div>
-          ${!state.stepSolved ? `
-            <div class="step-sub-actions">
-              <button type="button" id="btn-type-hint" class="link-btn">Hint</button>
-              ${state.stepAttemptedWrong ? `<button type="button" id="btn-show-answer" class="link-btn">Show answer</button>` : ''}
-            </div>` : ''}
+      const isWrite = state.typeInputMode === 'write';
+      const modeToggleHTML = `
+        <div class="type-mode-bar">
+          <div class="mode-switch" role="group" aria-label="Input mode">
+            <button type="button" class="mode-btn ${!isWrite ? 'active' : ''}" data-tmode="type">Type</button>
+            <button type="button" class="mode-btn ${isWrite ? 'active' : ''}" data-tmode="write">Write</button>
+          </div>
         </div>`;
-      const inp = document.getElementById('type-input');
-      if (inp) {
-        inp.addEventListener('input', () => {
-          if (state.stepSolved) return;
-          const prevLen = state.typedAnswer.length;
-          state.typedAnswer = inp.value;
-          if (state.typedAnswer.length > prevLen) {
-            const lastRaw = state.typedAnswer.slice(-1);
-            const vCls = vowelClassOf(lastRaw);
-            if (vCls) {
-              playAudio(`vow_${vCls}`, 1.0);
-            } else {
-              playLetterKeySound(lastRaw);
+
+      if (isWrite) {
+        stage.innerHTML = `
+          <div class="open-card ${enterCls}">
+            ${retryBadgeHTML}
+            <h2 class="step-prompt">${esc(step.prompt)}</h2>
+            ${modeToggleHTML}
+            <p class="step-guide">Write right to left · Compare when done</p>
+            ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
+            ${audioButtonsHTML(step.audioKey)}
+            <div class="word-trace-wrap">
+              <div class="word-trace-line"></div>
+              <div id="word-trace-guide" class="word-trace-guide ${state.showWordOutline ? '' : 'hidden'}" dir="rtl">${esc(step.targetScript)}</div>
+              <canvas id="word-trace-canvas" class="trace-canvas"></canvas>
+            </div>
+            <div class="trace-controls">
+              <button type="button" id="word-toggle-outline" class="link-btn">${state.showWordOutline ? 'Hide outline' : 'Show outline'}</button>
+              <button type="button" id="word-clear" class="link-btn">Clear</button>
+            </div>
+            <div id="write-reveal-slot"></div>
+          </div>`;
+        initWordWriteCanvas();
+        nextBtn.textContent = state.stepSolved ? 'Continue' : (state.wordWriteRevealed ? 'Got it · Continue' : 'Check');
+        nextBtn.disabled = !state.stepSolved && !state.wordWriteRevealed && !state.wordCanvasHasInk;
+      } else {
+        const vowelBtnsHTML = getVowelButtonsForTarget(step.targetScript).map((v) => `
+          <button type="button" class="vowel-btn" data-vowel="${v.cls}" data-vowel-mark="${esc(v.mark)}" aria-label="Vowel ${v.label}">
+            <span class="vb-mark">◌${v.mark}</span>
+            <span class="vb-lbl">${v.label}</span>
+          </button>`).join('');
+
+        const keysHTML = (step.keys || []).map((k) =>
+          `<button type="button" class="key-btn" data-key="${esc(k)}">${esc(k)}</button>`
+        ).join('') + `<button type="button" class="key-btn key-back" data-key-back ${state.stepSolved ? 'disabled' : ''}>⌫</button>`;
+
+        stage.innerHTML = `
+          <div class="open-card ${enterCls}">
+            ${retryBadgeHTML}
+            <h2 class="step-prompt">${esc(step.prompt)}</h2>
+            ${modeToggleHTML}
+            <p class="step-guide">Tap a letter, then a vowel mark</p>
+            ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
+            ${audioButtonsHTML(step.audioKey)}
+            <input id="type-input" class="type-input" dir="rtl" lang="arc" autocomplete="off" spellcheck="false"
+                   placeholder="Type here" value="${esc(state.typedAnswer)}" ${state.stepSolved ? 'disabled' : ''}>
+            <div class="vowel-bar" aria-label="Vowel marks">${vowelBtnsHTML}</div>
+            <div class="keypad">${keysHTML}</div>
+            ${!state.stepSolved ? `
+              <div class="step-sub-actions">
+                <button type="button" id="btn-type-hint" class="link-btn">Hint</button>
+                ${state.stepAttemptedWrong ? `<button type="button" id="btn-show-answer" class="link-btn">Show answer</button>` : ''}
+              </div>` : ''}
+          </div>`;
+        const inp = document.getElementById('type-input');
+        if (inp) {
+          inp.addEventListener('input', () => {
+            if (state.stepSolved) return;
+            const prevLen = state.typedAnswer.length;
+            state.typedAnswer = inp.value;
+            if (state.typedAnswer.length > prevLen) {
+              const lastRaw = state.typedAnswer.slice(-1);
+              const vCls = vowelClassOf(lastRaw);
+              if (vCls) {
+                playAudio(`vow_${vCls}`, 1.0);
+              } else {
+                playLetterKeySound(lastRaw);
+              }
             }
-          }
-          stage.querySelectorAll('.key-hint').forEach((b) => b.classList.remove('key-hint'));
-          clearFeedback();
-          nextBtn.disabled = state.typedAnswer.trim().length === 0;
-        });
+            stage.querySelectorAll('.key-hint').forEach((b) => b.classList.remove('key-hint'));
+            clearFeedback();
+            nextBtn.disabled = state.typedAnswer.trim().length === 0;
+          });
+        }
+        nextBtn.textContent = state.stepSolved ? 'Continue' : 'Check';
+        nextBtn.disabled = !state.stepSolved && state.typedAnswer.trim().length === 0;
       }
-      nextBtn.textContent = state.stepSolved ? 'Continue' : 'Check';
-      nextBtn.disabled = !state.stepSolved && state.typedAnswer.trim().length === 0;
     } else if (step.type === 'intro') {
       if (step.audioKey) autoPlayKey = step.audioKey;
       stage.innerHTML = `
@@ -1024,6 +1133,42 @@
       return;
     }
 
+    const tmodeBtn = e.target.closest('[data-tmode]');
+    if (tmodeBtn) {
+      const nextMode = tmodeBtn.dataset.tmode;
+      if (state.typeInputMode !== nextMode) {
+        state.typeInputMode = nextMode;
+        state.wordWriteRevealed = false;
+        state.wordCanvasHasInk = false;
+        clearFeedback();
+        renderLessonStep(false);
+      }
+      return;
+    }
+
+    if (e.target.closest('#btn-write-retry')) {
+      const item = state.lessonQueue[state.stepIndex];
+      if (item && !item.isRetry && !item.missedOnce) {
+        item.missedOnce = true;
+        state.lessonQueue.push({ step: item.step, isRetry: true, missedOnce: false });
+      }
+      state.wordWriteRevealed = false;
+      state.wordCanvasHasInk = false;
+      state.stepAttemptedWrong = true;
+      clearFeedback();
+      renderLessonStep(false);
+      return;
+    }
+
+    if (e.target.closest('#btn-write-gotit')) {
+      state.stepSolved = true;
+      state.stepIndex += 1;
+      const nextItem = state.lessonQueue[state.stepIndex];
+      resetStepInteractionState(nextItem ? nextItem.step : null);
+      renderLessonStep(true);
+      return;
+    }
+
     if (e.target.closest('#btn-type-hint')) {
       giveTypeHint();
       return;
@@ -1149,6 +1294,30 @@
     const item = state.lessonQueue[state.stepIndex];
     const step = item.step;
 
+    // Write mode on a spelling card: reveal verified word in-place so user's drawing stays visible
+    if (step.type === 'type' && state.typeInputMode === 'write' && !state.stepSolved) {
+      if (!state.wordWriteRevealed) {
+        state.wordWriteRevealed = true;
+        const slot = document.getElementById('write-reveal-slot');
+        if (slot) {
+          slot.innerHTML = `
+            <div class="write-reveal">
+              <div class="display-script script-hebrew" style="font-size:2.35rem;margin-bottom:0.1rem;" dir="rtl">${esc(step.targetScript)}</div>
+              ${prefs.phonetics ? `<div class="display-phonetic" style="font-size:0.86rem;margin-bottom:0.15rem;">${esc(step.phonetic)}</div>` : ''}
+              <div class="write-reveal-actions">
+                <button type="button" id="btn-write-retry" class="btn-soft">Try again</button>
+                <button type="button" id="btn-write-gotit" class="btn-soft primary">Got it</button>
+              </div>
+            </div>`;
+        }
+        const nb = document.getElementById('lesson-next-btn');
+        if (nb) { nb.textContent = 'Got it · Continue'; nb.disabled = false; }
+        if (step.audioKey) playAudio(step.audioKey, 1.0);
+        return;
+      }
+      state.stepSolved = true;
+    }
+
     if ((step.type === 'mcq' || step.type === 'build' || step.type === 'type') && !state.stepSolved) {
       let isRight = false;
       let missingVowelsOnly = false;
@@ -1194,7 +1363,8 @@
     }
 
     state.stepIndex += 1;
-    resetStepInteractionState();
+    const nextItem = state.lessonQueue[state.stepIndex];
+    resetStepInteractionState(nextItem ? nextItem.step : null);
     renderLessonStep(true);
   });
 
