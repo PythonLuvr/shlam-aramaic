@@ -341,15 +341,15 @@
       });
     });
 
-    // 5. All 22 individual alphabet letters + final forms with spoken audio
+    // 5. All 22 individual alphabet letters + final forms mapped to spoken phonetic SOUNDS
     const letterAudioMap = {
-      'א': 'ltr_alef', 'ב': 'ltr_bet', 'ג': 'ltr_gimel', 'ד': 'ltr_dalet',
-      'ה': 'ltr_he', 'ו': 'ltr_vav', 'ז': 'ltr_zayin', 'ח': 'ltr_chet',
-      'ט': 'ltr_tet', 'י': 'ltr_yod', 'כ': 'ltr_kaf', 'ך': 'ltr_kaf',
-      'ל': 'ltr_lamed', 'מ': 'ltr_mem', 'ם': 'ltr_mem', 'נ': 'ltr_nun',
-      'ן': 'ltr_nun', 'ס': 'ltr_samekh', 'ע': 'ltr_ayin', 'פ': 'ltr_pe',
-      'ף': 'ltr_pe', 'צ': 'ltr_tsadi', 'ץ': 'ltr_tsadi', 'ק': 'ltr_qof',
-      'ר': 'ltr_resh', 'ש': 'ltr_shin', 'ת': 'ltr_tav'
+      'א': 'snd_alef', 'ב': 'snd_bet', 'ג': 'snd_gimel', 'ד': 'snd_dalet',
+      'ה': 'snd_he', 'ו': 'snd_vav', 'ז': 'snd_zayin', 'ח': 'snd_chet',
+      'ט': 'snd_tet', 'י': 'snd_yod', 'כ': 'snd_kaf', 'ך': 'snd_kaf',
+      'ל': 'snd_lamed', 'מ': 'snd_mem', 'ם': 'snd_mem', 'נ': 'snd_nun',
+      'ן': 'snd_nun', 'ס': 'snd_samekh', 'ע': 'snd_ayin', 'פ': 'snd_pe',
+      'ף': 'snd_pe', 'צ': 'snd_tsadi', 'ץ': 'snd_tsadi', 'ק': 'snd_qof',
+      'ר': 'snd_resh', 'ש': 'snd_shin', 'ת': 'snd_tav'
     };
     ((window.ARAMAIC_SCRIPT_GUIDE && window.ARAMAIC_SCRIPT_GUIDE.alphabet) || []).forEach((a) => {
       const variants = String(a.letter || '').split('/').map((s) => s.trim()).filter(Boolean);
@@ -357,8 +357,8 @@
       variants.forEach((v) => {
         const bare = stripVowels(v);
         const audioKey = letterAudioMap[bare] || '';
-        register(v, { phonetic: a.name, english: a.sound, audioKey });
-        if (bare && bare !== v) register(bare, { phonetic: a.name, english: a.sound, audioKey });
+        register(v, { phonetic: a.sound, english: `Letter: ${a.name}`, audioKey });
+        if (bare && bare !== v) register(bare, { phonetic: a.sound, english: `Letter: ${a.name}`, audioKey });
       });
     });
 
@@ -656,7 +656,8 @@
       if (strokeData && strokeData.audioKey) autoPlayKey = strokeData.audioKey;
       stage.innerHTML = `
         <div class="open-card ${enterCls}">
-          <h2 class="step-prompt">${esc(step.name)} · ${esc(step.sound)}</h2>
+          <h2 class="step-prompt">${esc(step.sound)}</h2>
+          <div class="trace-letter-name">Letter name: ${esc(step.name)}</div>
           <p class="step-guide">Watch the numbered stroke order, then trace with your finger or mouse.</p>
           <div class="trace-wrap">
             <div class="trace-guide" dir="rtl">${esc(step.letter)}</div>
@@ -675,6 +676,28 @@
       if (strokeData && !state.hideTraceArrows) {
         strokeAnimTimer = setTimeout(() => animateLetterStrokes(), 260);
       }
+      nextBtn.textContent = 'Continue';
+      nextBtn.disabled = false;
+    } else if (step.type === 'breakdown') {
+      if (step.audioKey) autoPlayKey = step.audioKey;
+      const tilesHTML = (step.parts || []).map((pt) => `
+        <button type="button" class="breakdown-tile" data-sound-key="${esc(pt.key || pt.char)}">
+          <span class="bt-char" dir="rtl">${esc(pt.char)}</span>
+          <span class="bt-sound">${esc(pt.sound)}</span>
+          <span class="bt-note">${esc(pt.note || '')}</span>
+        </button>`).join('');
+
+      stage.innerHTML = `
+        <div class="open-card ${enterCls}">
+          <h2 class="step-prompt">${esc(step.title)}</h2>
+          <p class="step-guide">Tap any letter tile below to hear its sound (read right to left).</p>
+          <div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>
+          ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
+          <div class="display-english">${esc(step.english)}</div>
+          ${audioButtonsHTML(step.audioKey)}
+          <div class="breakdown-row">${tilesHTML}</div>
+          <p class="footnote">${esc(step.explanation || '')}</p>
+        </div>`;
       nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
     } else if (step.type === 'type') {
@@ -876,6 +899,14 @@
   document.getElementById('lesson-stage').addEventListener('click', (e) => {
     const playBtn = e.target.closest('[data-play]');
     if (playBtn) { playAudio(playBtn.dataset.play, Number(playBtn.dataset.rate || 1), playBtn); return; }
+
+    const soundBtn = e.target.closest('[data-sound-key]');
+    if (soundBtn) {
+      const bare = stripVowels(soundBtn.dataset.soundKey);
+      const lk = WORD_LEXICON.letterAudioMap[bare];
+      if (lk) playAudio(lk, 1.0);
+      return;
+    }
 
     const peekBtn = e.target.closest('[data-peek]');
     if (peekBtn) {

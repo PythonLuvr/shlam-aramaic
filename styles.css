@@ -646,6 +646,64 @@ h1, h2, h3 {
   animation: calmStepIn 0.2s ease-out both;
 }
 
+.trace-letter-name {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin: -0.65rem 0 0.75rem;
+}
+
+/* Letter-by-letter Word Breakdown Cards */
+.breakdown-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  direction: rtl;
+  gap: 0.55rem;
+  margin: 1rem 0 0.85rem;
+}
+
+.breakdown-tile {
+  min-width: 78px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.6rem;
+  cursor: pointer;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.breakdown-tile:hover, .breakdown-tile:active {
+  background: var(--sage-tint);
+  border-color: var(--sage);
+}
+
+.bt-char {
+  font-family: var(--font-hebrew);
+  font-size: 2.15rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.bt-sound {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--sage);
+  direction: ltr;
+}
+
+.bt-note {
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  direction: ltr;
+  text-align: center;
+  line-height: 1.25;
+}
+
 /* Lesson Footer */
 .lesson-footer {
   max-width: 560px;
