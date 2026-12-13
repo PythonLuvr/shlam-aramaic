@@ -145,129 +145,195 @@ h1, h2, h3 {
   transition: width 0.25s ease;
 }
 
-/* Flat Editorial Unit List (Collapsible) */
-.unit-path {
-  border-top: 1px solid var(--border);
-}
-
-.unit-block {
-  border-bottom: 1px solid var(--border);
-}
-
-.unit-banner {
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: none;
-  color: var(--ink);
-  padding: 1.05rem 0.25rem;
-  cursor: pointer;
+/* Biblical Journey Stage Strip */
+.journey-strip {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  font-family: var(--font-sans);
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  scrollbar-width: none;
 }
+.journey-strip::-webkit-scrollbar { display: none; }
 
-.unit-banner-left {
-  display: flex;
-  align-items: baseline;
-  gap: 0.85rem;
-}
-
-.unit-num {
-  font-size: 0.78rem;
-  color: var(--sage);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  min-width: 1.4rem;
-}
-
-.unit-banner h2 {
-  font-size: 1.12rem;
-  font-weight: 500;
-}
-
-.unit-banner p {
-  margin: 0.15rem 0 0;
-  font-size: 0.82rem;
-  color: var(--ink-soft);
-}
-
-.unit-banner-right {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
+.era-chip {
   flex-shrink: 0;
-  color: var(--ink-soft);
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.unit-chev {
-  transition: transform 0.2s ease;
-  display: flex;
-}
-
-.unit-banner.open .unit-chev { transform: rotate(180deg); color: var(--sage); }
-.unit-banner.open h2 { color: var(--sage); }
-
-.unit-lessons {
-  display: flex;
-  flex-direction: column;
-  padding: 0 0 0.85rem 2.25rem;
-}
-
-.lesson-node {
-  width: 100%;
-  text-align: left;
   background: transparent;
-  border: none;
-  border-top: 1px solid var(--border);
-  padding: 0.75rem 0.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  cursor: pointer;
-  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.72rem;
   font-family: var(--font-sans);
-}
-
-.lesson-node:hover { background: var(--sage-tint); border-radius: 6px; }
-
-.lesson-node-left {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.node-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border);
-  display: grid;
-  place-items: center;
-  font-size: 0.72rem;
-  flex-shrink: 0;
+  font-size: 0.76rem;
   color: var(--ink-soft);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-.lesson-node.done .node-dot {
+.era-chip.active {
   background: var(--sage);
   border-color: var(--sage);
   color: #fdfcf8;
 }
 
-.lesson-node.next-up .node-dot {
-  border-color: var(--sage);
+.era-chip.done:not(.active) {
+  border-color: var(--sage-light);
   color: var(--sage);
 }
 
-.node-title { font-size: 0.94rem; font-weight: 500; display: block; }
-.node-sub { font-size: 0.78rem; color: var(--ink-soft); }
-.node-go { font-size: 0.8rem; color: var(--sage); font-weight: 500; }
+/* Engraved Era Header */
+.era-scene {
+  text-align: center;
+  padding: 0.75rem 0 0.5rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.era-art {
+  max-width: 340px;
+  margin: 0 auto 0.25rem;
+  color: var(--sage);
+}
+
+.era-art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.era-label {
+  font-size: 0.74rem;
+  color: var(--sage);
+  font-weight: 500;
+  margin-bottom: 0.15rem;
+}
+
+.era-scene h2 {
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.era-scene p {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+/* Winding Stepping-Stone Trail */
+.trail-map {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  margin: 0.75rem auto 1.25rem;
+}
+
+.trail-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stone-row {
+  position: relative;
+  z-index: 2;
+  height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.stone-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stone-btn {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--border);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 0 var(--border);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.stone-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.stone-btn.done {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #fdfcf8;
+  box-shadow: 0 3px 0 rgba(48, 70, 50, 0.45);
+}
+
+.stone-btn.current {
+  border-color: var(--sage);
+  color: var(--sage);
+  background: var(--cream);
+  box-shadow: 0 0 0 6px var(--sage-tint), 0 3px 0 var(--sage-light);
+}
+
+.stone-callout {
+  position: absolute;
+  top: -26px;
+  background: var(--sage);
+  color: #fdfcf8;
+  font-size: 0.7rem;
+  font-weight: 500;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.stone-caption {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: center;
+  max-width: 170px;
+  line-height: 1.25;
+}
+
+.trail-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.trail-nav-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.trail-nav-btn:hover { border-color: var(--sage); color: var(--sage); }
+.trail-nav-btn:disabled { opacity: 0.3; pointer-events: none; }
 
 /* Full-screen Lesson (Open Book Page, No Nested Boxes) */
 .lesson-overlay {

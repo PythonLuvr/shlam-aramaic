@@ -113,73 +113,125 @@
     btn.addEventListener('click', () => setTab(btn.dataset.tab));
   });
 
-  // ==================== LEARN PATH (COLLAPSIBLE) ====================
+  // ==================== LEARN PATH (BIBLICAL WINDING JOURNEY) ====================
+  function getDefaultUnitId() {
+    for (const u of window.ARAMAIC_UNITS) {
+      if (u.lessons.some((l) => !completedLessons.has(l.id))) return u.id;
+    }
+    return window.ARAMAIC_UNITS[window.ARAMAIC_UNITS.length - 1].id;
+  }
+
   function renderLearnPath() {
-    const allLessons = window.ARAMAIC_UNITS.flatMap((u) => u.lessons);
+    const units = window.ARAMAIC_UNITS;
+    const allLessons = units.flatMap((u) => u.lessons);
     const doneCount = allLessons.filter((l) => completedLessons.has(l.id)).length;
     const pct = allLessons.length ? Math.round((doneCount / allLessons.length) * 100) : 0;
 
     document.getElementById('path-progress-label').textContent =
-      `${doneCount} of ${allLessons.length} lessons completed`;
+      `${doneCount} of ${allLessons.length} lessons · Eden to Calvary`;
     document.getElementById('path-bar-fill').style.width = `${pct}%`;
 
+    if (!state.openUnitId) state.openUnitId = getDefaultUnitId();
+    const unitIdx = Math.max(0, units.findIndex((u) => u.id === state.openUnitId));
+    const unit = units[unitIdx];
     const nextLesson = allLessons.find((l) => !completedLessons.has(l.id));
+    const era = (window.BIBLICAL_ERAS && window.BIBLICAL_ERAS[unit.id]) || { era: unit.title, scripture: '', svg: '' };
+
     const container = document.getElementById('unit-path');
     container.innerHTML = '';
 
-    window.ARAMAIC_UNITS.forEach((unit) => {
-      const unitDone = unit.lessons.filter((l) => completedLessons.has(l.id)).length;
-      const isOpen = state.openUnitId === unit.id;
-
-      const block = document.createElement('div');
-      block.className = 'unit-block';
-
-      const banner = document.createElement('button');
-      banner.className = 'unit-banner' + (isOpen ? ' open' : '');
-      banner.setAttribute('aria-expanded', String(isOpen));
-      banner.innerHTML = `
-        <div class="unit-banner-left">
-          <span class="unit-num">${String(unit.number).padStart(2, '0')}</span>
-          <div>
-            <h2>${esc(unit.title)}</h2>
-            <p>${esc(unit.subtitle)}</p>
-          </div>
-        </div>
-        <div class="unit-banner-right">
-          <span>${unitDone}/${unit.lessons.length}</span>
-          <span class="unit-chev">${SVG.chev}</span>
-        </div>`;
-      banner.addEventListener('click', () => {
-        state.openUnitId = isOpen ? null : unit.id;
+    // 1. Horizontal Journey Stage Strip (00 Eden -> 07 Calvary)
+    const strip = document.createElement('div');
+    strip.className = 'journey-strip';
+    units.forEach((u) => {
+      const uEra = (window.BIBLICAL_ERAS && window.BIBLICAL_ERAS[u.id]) || { era: u.title };
+      const uDone = u.lessons.every((l) => completedLessons.has(l.id));
+      const chip = document.createElement('button');
+      chip.className = 'era-chip' + (u.id === unit.id ? ' active' : '') + (uDone ? ' done' : '');
+      chip.innerHTML = `<span>${String(u.number).padStart(2, '0')}</span><span>${esc(uEra.era.split('·')[0].trim())}</span>`;
+      chip.addEventListener('click', () => {
+        state.openUnitId = u.id;
         renderLearnPath();
       });
-      block.appendChild(banner);
-
-      if (isOpen) {
-        const list = document.createElement('div');
-        list.className = 'unit-lessons';
-        unit.lessons.forEach((lesson, idx) => {
-          const isDone = completedLessons.has(lesson.id);
-          const isNext = nextLesson && nextLesson.id === lesson.id;
-          const btn = document.createElement('button');
-          btn.className = 'lesson-node' + (isDone ? ' done' : '') + (isNext ? ' next-up' : '');
-          btn.innerHTML = `
-            <div class="lesson-node-left">
-              <span class="node-dot">${isDone ? SVG.check : idx + 1}</span>
-              <div>
-                <span class="node-title">${esc(lesson.title)}</span>
-                <span class="node-sub">${esc(lesson.subtitle)}</span>
-              </div>
-            </div>
-            <span class="node-go">${isDone ? 'Review' : 'Begin'}</span>`;
-          btn.addEventListener('click', () => startLesson(lesson));
-          list.appendChild(btn);
-        });
-        block.appendChild(list);
-      }
-
-      container.appendChild(block);
+      strip.appendChild(chip);
     });
+    container.appendChild(strip);
+
+    // 2. Engraved Biblical Era Header
+    const scene = document.createElement('div');
+    scene.className = 'era-scene';
+    scene.innerHTML = `
+      <div class="era-art">${era.svg}</div>
+      <div class="era-label">${esc(era.era)}${era.scripture ? ' · ' + esc(era.scripture) : ''}</div>
+      <h2>${esc(unit.title)}</h2>
+      <p>${esc(unit.subtitle)}</p>`;
+    container.appendChild(scene);
+
+    // 3. Winding Stepping-Stone Trail with Smooth SVG Curves
+    const rowH = 112;
+    const totalH = unit.lessons.length * rowH;
+    // Gentle left -> center -> right -> center horizontal offsets (%)
+    const xPattern = [50, 28, 70, 36];
+    const pts = unit.lessons.map((_, i) => ({
+      x: (xPattern[i % xPattern.length] / 100) * 360,
+      y: i * rowH + 44
+    }));
+
+    let pathsSVG = '';
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      const midY = (a.y + b.y) / 2;
+      const d = `M ${a.x} ${a.y} C ${a.x} ${midY}, ${b.x} ${midY}, ${b.x} ${b.y}`;
+      const segDone = completedLessons.has(unit.lessons[i].id);
+      pathsSVG += segDone
+        ? `<path d="${d}" fill="none" stroke="var(--sage)" stroke-width="2.5" stroke-linecap="round"/>`
+        : `<path d="${d}" fill="none" stroke="var(--border)" stroke-width="2.2" stroke-dasharray="5 6" stroke-linecap="round"/>`;
+    }
+
+    const trail = document.createElement('div');
+    trail.className = 'trail-map';
+    trail.style.minHeight = `${totalH}px`;
+    trail.innerHTML = `<svg class="trail-svg" viewBox="0 0 360 ${totalH}" preserveAspectRatio="none">${pathsSVG}</svg>`;
+
+    unit.lessons.forEach((lesson, i) => {
+      const isDone = completedLessons.has(lesson.id);
+      const isCurrent = nextLesson && nextLesson.id === lesson.id;
+      const pctX = xPattern[i % xPattern.length];
+
+      const row = document.createElement('div');
+      row.className = 'stone-row';
+      row.innerHTML = `
+        <div class="stone-wrap" style="margin-left:${(pctX - 50) * 2}%;">
+          ${isCurrent ? '<span class="stone-callout">Continue</span>' : ''}
+          <button class="stone-btn ${isDone ? 'done' : ''} ${isCurrent ? 'current' : ''}" aria-label="${esc(lesson.title)}">
+            ${isDone ? SVG.check : i + 1}
+          </button>
+          <span class="stone-caption">${esc(lesson.title)}</span>
+        </div>`;
+      row.querySelector('.stone-btn').addEventListener('click', () => startLesson(lesson));
+      trail.appendChild(row);
+    });
+    container.appendChild(trail);
+
+    // 4. Prev / Next Era Navigation
+    const nav = document.createElement('div');
+    nav.className = 'trail-nav';
+    const prevBtn = document.createElement('button');
+    prevBtn.className = 'trail-nav-btn';
+    prevBtn.textContent = '← Previous era';
+    prevBtn.disabled = unitIdx === 0;
+    prevBtn.addEventListener('click', () => { state.openUnitId = units[unitIdx - 1].id; renderLearnPath(); });
+
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'trail-nav-btn';
+    nextBtn.textContent = 'Next era →';
+    nextBtn.disabled = unitIdx === units.length - 1;
+    nextBtn.addEventListener('click', () => { state.openUnitId = units[unitIdx + 1].id; renderLearnPath(); });
+
+    nav.appendChild(prevBtn);
+    nav.appendChild(nextBtn);
+    container.appendChild(nav);
   }
 
   // ==================== LESSON RUNNER ====================

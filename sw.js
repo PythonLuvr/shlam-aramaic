@@ -1,10 +1,11 @@
-const CACHE_NAME = 'shlam-aramaic-v4';
+const CACHE_NAME = 'shlam-aramaic-v5';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
+  './data/journey_art.js',
   './data/lessons.js',
   './data/prayers.js',
   './data/vocab.js',
