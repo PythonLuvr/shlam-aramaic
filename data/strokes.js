@@ -3,7 +3,7 @@
 
 window.ARAMAIC_STROKES = {
   'א': {
-    audioKey: 'snd_alef',
+    audioKey: 'ltr_alef',
     strokes: [
       { d: 'M 72 62 L 148 158', start: [72, 62] },
       { d: 'M 146 66 Q 134 94 114 110', start: [146, 66] },
@@ -63,7 +63,7 @@ window.ARAMAIC_STROKES = {
     ]
   },
   'ע': {
-    audioKey: 'snd_ayin',
+    audioKey: 'ltr_ayin',
     strokes: [
       { d: 'M 70 68 Q 76 118 96 146', start: [70, 68] },
       { d: 'M 146 68 Q 142 126 114 148 L 68 156', start: [146, 68] }

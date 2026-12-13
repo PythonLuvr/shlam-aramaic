@@ -20,17 +20,17 @@ window.ARAMAIC_UNITS = [
             title: 'Right to Left · Tap to Hear',
             body: 'Big letters = consonants. Tiny marks underneath = vowels (a, e, i, o).',
             exampleScript: 'א  ב  ג  ד  ה  ו',
-            examplePhonetic: 'א vowel · ב v/b · ג g · ד d · ה h · ו v/o',
+            examplePhonetic: 'א silent · ב v/b · ג g · ד d · ה h · ו w/o/u',
             source: 'Bible_Aramaic_vpod.pdf, pp. 4–5'
           },
-          { type: 'trace', letter: 'א', name: 'Alef', sound: 'Carries a starting vowel (a, e, i)', hint: 'Silent alone — the mark under it makes the vowel.' },
+          { type: 'trace', letter: 'א', name: 'Alef', sound: 'Silent — holds a vowel (a, e, i)', hint: 'No sound alone — add a vowel mark underneath.' },
           { type: 'trace', letter: 'ב', name: 'Bet', sound: '"v" (vine) · "b" with dot בּ', hint: 'No dot = "v". Dot inside = "b".' },
           { type: 'trace', letter: 'ה', name: 'He', sound: '"h" (hay)', hint: 'Roof + right leg, short detached left leg.' },
-          { type: 'trace', letter: 'ו', name: 'Vav', sound: '"v" · or vowel "o / u"', hint: 'One short hook straight down.' },
+          { type: 'trace', letter: 'ו', name: 'Waw (Vav)', sound: '"w" (way) · or vowel "o / u"', hint: 'One short hook straight down.' },
           {
             type: 'mcq',
             prompt: 'Which letter makes "h"?',
-            options: ['ה ("h")', 'ב ("v / b")', 'ד ("d")', 'ו ("v / o / u")'],
+            options: ['ה ("h")', 'ב ("v / b")', 'ד ("d")', 'ו ("w / o / u")'],
             answer: 'ה ("h")'
           },
           {

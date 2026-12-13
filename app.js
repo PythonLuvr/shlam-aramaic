@@ -679,7 +679,7 @@
     } else if (step.type === 'breakdown') {
       if (step.audioKey) autoPlayKey = step.audioKey;
       const tilesHTML = (step.parts || []).map((pt) => `
-        <button type="button" class="breakdown-tile" data-sound-key="${esc(pt.key || pt.char)}">
+        <button type="button" class="breakdown-tile" data-sound-key="${esc(pt.char)}">
           <span class="bt-char" dir="rtl">${esc(pt.char)}</span>
           <span class="bt-sound">${esc(pt.sound)}</span>
           <span class="bt-note">${esc(pt.note || '')}</span>
@@ -738,12 +738,11 @@
             if (vCls) {
               playAudio(`vow_${vCls}`, 1.0);
             } else {
-              const lk = WORD_LEXICON.letterAudioMap[stripVowels(lastRaw)];
-              if (lk) playAudio(lk, 1.0);
+              playLetterKeySound(lastRaw);
             }
           }
           stage.querySelectorAll('.key-hint').forEach((b) => b.classList.remove('key-hint'));
-          if (state.stepAttemptedWrong) clearFeedback();
+          clearFeedback();
           nextBtn.disabled = state.typedAnswer.trim().length === 0;
         });
       }
@@ -899,6 +898,46 @@
     return true;
   }
 
+  const SILENT_LETTERS = new Set(['א', 'ע']);
+
+  function playSilentTap() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!playSilentTap.ctx) playSilentTap.ctx = new AC();
+      const ctx = playSilentTap.ctx;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(240, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.045);
+      gain.gain.setValueAtTime(0.11, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.055);
+    } catch {}
+  }
+
+  function playLetterKeySound(rawChar) {
+    const str = String(rawChar || '');
+    const bare = stripVowels(str);
+    // If a silent letter already carries a vowel mark (e.g. אַ, אֱ, עִ on breakdown cards), speak that vowel!
+    if (SILENT_LETTERS.has(bare)) {
+      for (const ch of str) {
+        const vc = vowelClassOf(ch);
+        if (vc) { playAudio(`vow_${vc}`, 1.0); return false; }
+      }
+      playSilentTap();
+      return true; // indicates silent bare letter
+    }
+    const lk = WORD_LEXICON.letterAudioMap[bare];
+    if (lk) playAudio(lk, 1.0);
+    return false;
+  }
+
   function giveTypeHint() {
     const item = state.lessonQueue[state.stepIndex];
     if (!item || item.step.type !== 'type' || state.stepSolved) return;
@@ -938,9 +977,8 @@
     } else {
       const btn = Array.from(stage.querySelectorAll('[data-key]')).find((b) => stripVowels(b.dataset.key) === nextTok.value);
       if (btn) btn.classList.add('key-hint');
-      const lk = WORD_LEXICON.letterAudioMap[nextTok.value];
-      if (lk) playAudio(lk, 1.0);
-      showFeedback('good', 'Tap the highlighted letter.');
+      const isSilent = playLetterKeySound(nextTok.value);
+      showFeedback('good', isSilent ? 'Tap the highlighted silent letter.' : 'Tap the highlighted letter.');
     }
   }
 
@@ -965,9 +1003,7 @@
 
     const soundBtn = e.target.closest('[data-sound-key]');
     if (soundBtn) {
-      const bare = stripVowels(soundBtn.dataset.soundKey);
-      const lk = WORD_LEXICON.letterAudioMap[bare];
-      if (lk) playAudio(lk, 1.0);
+      playLetterKeySound(soundBtn.dataset.soundKey);
       return;
     }
 
@@ -1023,7 +1059,7 @@
         }
         const inp = document.getElementById('type-input');
         if (inp) inp.value = state.typedAnswer;
-        if (state.stepAttemptedWrong) clearFeedback();
+        clearFeedback();
         document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
       }
       return;
@@ -1032,14 +1068,17 @@
     const keyBtn = e.target.closest('[data-key]');
     if (keyBtn) {
       const ch = keyBtn.dataset.key;
-      const lk = WORD_LEXICON.letterAudioMap[stripVowels(ch)];
-      if (lk) playAudio(lk, 1.0);
+      const isSilent = playLetterKeySound(ch);
       if (!state.stepSolved) {
         keyBtn.classList.remove('key-hint');
         state.typedAnswer += ch;
         const inp = document.getElementById('type-input');
         if (inp) inp.value = state.typedAnswer;
-        if (state.stepAttemptedWrong) clearFeedback();
+        if (isSilent) {
+          showFeedback('good', 'Silent letter — tap a vowel mark (a, e, i, o) to give it a sound.');
+        } else {
+          clearFeedback();
+        }
         document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
       }
       return;
