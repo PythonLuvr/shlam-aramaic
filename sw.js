@@ -1,15 +1,15 @@
-const CACHE_NAME = 'shlam-aramaic-v5';
+const CACHE_NAME = 'shlam-aramaic-v6';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=6',
+  './app.js?v=6',
   './manifest.json',
-  './data/journey_art.js',
-  './data/lessons.js',
-  './data/prayers.js',
-  './data/vocab.js',
-  './data/script_guide.js'
+  './data/journey_art.js?v=6',
+  './data/lessons.js?v=6',
+  './data/prayers.js?v=6',
+  './data/vocab.js?v=6',
+  './data/script_guide.js?v=6'
 ];
 
 self.addEventListener('install', (event) => {
@@ -27,16 +27,36 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET') return;
+
+  // Audio clips: cache-first for instant offline playback
+  if (url.pathname.includes('/audio/')) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((resp) => {
+          if (resp.ok) {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          }
+          return resp;
+        });
+      })
+    );
+    return;
+  }
+
+  // App shell (HTML/CSS/JS): network-first so updates show immediately, offline fallback to cache
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((resp) => {
-        if (resp.ok && event.request.url.includes('/audio/')) {
+    fetch(event.request)
+      .then((resp) => {
+        if (resp.ok) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
         }
         return resp;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });
