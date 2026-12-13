@@ -38,11 +38,15 @@
     cardRevealed: false,
     guideTab: 'alphabet',
     activeLesson: null,
+    lessonQueue: [],
     stepIndex: 0,
-    stepChecked: false,
+    stepSolved: false,
+    stepAttemptedWrong: false,
     mcqPick: null,
+    mcqWrongPick: null,
     buildChosen: [],
     showBuildHints: false,
+    hideTraceArrows: false,
     typedAnswer: '',
   };
 
@@ -50,6 +54,7 @@
   let activeRecorder = null;
   let strokeAnimFrame = null;
   let strokeAnimTimer = null;
+  let autoPlayTimer = null;
 
   function loadJSON(key, fallback) {
     try {
@@ -387,33 +392,59 @@
     };
   }
 
-  // ==================== LESSON RUNNER ====================
-  function cancelStrokeAnimation() {
+  // ==================== LESSON RUNNER (v13 SMOOTH LOOP) ====================
+  function cancelStepTimers() {
     if (strokeAnimFrame) { cancelAnimationFrame(strokeAnimFrame); strokeAnimFrame = null; }
     if (strokeAnimTimer) { clearTimeout(strokeAnimTimer); strokeAnimTimer = null; }
+    if (autoPlayTimer) { clearTimeout(autoPlayTimer); autoPlayTimer = null; }
+  }
+
+  function resetStepInteractionState() {
+    state.stepSolved = false;
+    state.stepAttemptedWrong = false;
+    state.mcqPick = null;
+    state.mcqWrongPick = null;
+    state.buildChosen = [];
+    state.showBuildHints = false;
+    state.hideTraceArrows = false;
+    state.typedAnswer = '';
   }
 
   function startLesson(lesson) {
     state.activeLesson = lesson;
+    state.lessonQueue = lesson.steps.map((step) => ({ step, isRetry: false, missedOnce: false }));
     state.stepIndex = 0;
-    state.stepChecked = false;
-    state.mcqPick = null;
-    state.buildChosen = [];
-    state.showBuildHints = false;
-    state.typedAnswer = '';
+    resetStepInteractionState();
     document.getElementById('lesson-overlay').classList.remove('hidden');
-    renderLessonStep();
+    renderLessonStep(true);
   }
 
   function closeLesson() {
-    cancelStrokeAnimation();
+    cancelStepTimers();
     if (currentAudio) { currentAudio.pause(); currentAudio = null; }
     state.activeLesson = null;
+    state.lessonQueue = [];
     document.getElementById('lesson-overlay').classList.add('hidden');
     renderLearnPath();
   }
 
-  function buildTraceOverlaySVG(strokeData) {
+  function clearFeedback() {
+    const fb = document.getElementById('lesson-feedback');
+    if (fb) {
+      fb.className = 'lesson-feedback hidden';
+      fb.textContent = '';
+    }
+  }
+
+  function showFeedback(kind, text) {
+    const fb = document.getElementById('lesson-feedback');
+    if (fb) {
+      fb.className = `lesson-feedback ${kind}`;
+      fb.textContent = text;
+    }
+  }
+
+  function buildTraceOverlaySVG(strokeData, hidden = false) {
     if (!strokeData || !strokeData.strokes || !strokeData.strokes.length) return '';
     const paths = strokeData.strokes.map((st, idx) => `
       <path class="guide-stroke-path" data-stroke-idx="${idx}" d="${st.d}"
@@ -432,7 +463,7 @@
     }).join('');
 
     return `
-      <svg id="trace-overlay" class="trace-overlay" viewBox="0 0 220 220" aria-hidden="true">
+      <svg id="trace-overlay" class="trace-overlay ${hidden ? 'hidden' : ''}" viewBox="0 0 220 220" aria-hidden="true">
         <defs>
           <marker id="stroke-arrow" viewBox="0 0 10 10" refX="7" refY="5"
                   markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
@@ -446,17 +477,18 @@
   }
 
   function animateLetterStrokes() {
-    cancelStrokeAnimation();
+    if (strokeAnimFrame) { cancelAnimationFrame(strokeAnimFrame); strokeAnimFrame = null; }
+    if (strokeAnimTimer) { clearTimeout(strokeAnimTimer); strokeAnimTimer = null; }
     const overlay = document.getElementById('trace-overlay');
     const dot = document.getElementById('trace-pen-dot');
-    if (!overlay || !dot) return;
+    if (!overlay || !dot || overlay.classList.contains('hidden')) return;
     const paths = Array.from(overlay.querySelectorAll('.guide-stroke-path'));
     if (!paths.length) return;
 
     let idx = 0;
 
     function runStroke() {
-      if (idx >= paths.length) {
+      if (idx >= paths.length || overlay.classList.contains('hidden')) {
         dot.setAttribute('opacity', '0');
         return;
       }
@@ -467,6 +499,10 @@
       dot.setAttribute('opacity', '0.95');
 
       function frame(now) {
+        if (overlay.classList.contains('hidden')) {
+          dot.setAttribute('opacity', '0');
+          return;
+        }
         const rawT = Math.min(1, (now - startTime) / duration);
         // Smooth ease-in-out
         const t = rawT < 0.5 ? 2 * rawT * rawT : -1 + (4 - 2 * rawT) * rawT;
@@ -526,31 +562,66 @@
     if (clearBtn) clearBtn.addEventListener('click', () => ctx.clearRect(0, 0, 220, 220));
 
     const replayBtn = document.getElementById('trace-replay');
-    if (replayBtn) replayBtn.addEventListener('click', () => animateLetterStrokes());
+    if (replayBtn) {
+      replayBtn.addEventListener('click', () => {
+        // Watching the stroke temporarily ensures the arrows are visible
+        if (state.hideTraceArrows) {
+          state.hideTraceArrows = false;
+          const ov = document.getElementById('trace-overlay');
+          if (ov) ov.classList.remove('hidden');
+          const tog = document.getElementById('trace-toggle-arrows');
+          if (tog) tog.textContent = 'Hide arrows';
+        }
+        animateLetterStrokes();
+      });
+    }
+
+    const toggleBtn = document.getElementById('trace-toggle-arrows');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        state.hideTraceArrows = !state.hideTraceArrows;
+        const ov = document.getElementById('trace-overlay');
+        if (ov) ov.classList.toggle('hidden', state.hideTraceArrows);
+        if (state.hideTraceArrows) {
+          if (strokeAnimFrame) { cancelAnimationFrame(strokeAnimFrame); strokeAnimFrame = null; }
+          if (strokeAnimTimer) { clearTimeout(strokeAnimTimer); strokeAnimTimer = null; }
+        }
+        toggleBtn.textContent = state.hideTraceArrows ? 'Show arrows' : 'Hide arrows';
+      });
+    }
   }
 
-  function renderLessonStep() {
-    cancelStrokeAnimation();
+  function renderLessonStep(isNewStep = false) {
+    cancelStepTimers();
     const lesson = state.activeLesson;
     if (!lesson) return;
 
-    const total = lesson.steps.length;
+    const total = state.lessonQueue.length;
     const isComplete = state.stepIndex >= total;
-    const fillPct = Math.round((Math.min(state.stepIndex, total) / total) * 100);
+    const fillPct = Math.round((Math.min(state.stepIndex, total) / Math.max(1, total)) * 100);
     document.getElementById('lesson-progress-fill').style.width = `${fillPct}%`;
-    document.getElementById('lesson-step-count').textContent = isComplete ? '' : `${state.stepIndex + 1} / ${total}`;
+
+    const currentItem = !isComplete ? state.lessonQueue[state.stepIndex] : null;
+    if (isComplete) {
+      document.getElementById('lesson-step-count').textContent = '';
+    } else if (currentItem.isRetry) {
+      const remaining = total - state.stepIndex;
+      document.getElementById('lesson-step-count').textContent = `Review · ${remaining} left`;
+    } else {
+      document.getElementById('lesson-step-count').textContent = `${state.stepIndex + 1} / ${total}`;
+    }
 
     const stage = document.getElementById('lesson-stage');
-    const fb = document.getElementById('lesson-feedback');
     const nextBtn = document.getElementById('lesson-next-btn');
-    fb.className = 'lesson-feedback hidden';
-    fb.textContent = '';
+    if (isNewStep) clearFeedback();
+
+    const enterCls = isNewStep ? 'step-enter' : '';
 
     if (isComplete) {
       completedLessons.add(lesson.id);
       saveJSON(PROGRESS_KEY, Array.from(completedLessons));
       stage.innerHTML = `
-        <div class="open-card">
+        <div class="open-card ${enterCls}">
           <div class="display-script script-hebrew" dir="rtl">שְׁלָם</div>
           <h2 class="display-english">${esc(lesson.title)}</h2>
           <p class="meta-line">Lesson complete.</p>
@@ -560,13 +631,15 @@
       return;
     }
 
-    const step = lesson.steps[state.stepIndex];
+    const step = currentItem.step;
+    const retryBadgeHTML = currentItem.isRetry ? `<div class="retry-badge">Let's try this one again</div>` : '';
     const scriptCls = step.scriptType === 'syriac' ? 'script-syriac' : 'script-hebrew';
+    let autoPlayKey = null;
 
     if (step.type === 'rule') {
       const peek = renderPeekPhrase(step.exampleScript, scriptCls, '1.75rem');
       stage.innerHTML = `
-        <div class="open-card">
+        <div class="open-card ${enterCls}">
           <h2 class="step-prompt">${esc(step.title)}</h2>
           <p style="margin:0;">${esc(step.body)}</p>
           <div class="rule-example">
@@ -580,46 +653,56 @@
       nextBtn.disabled = false;
     } else if (step.type === 'trace') {
       const strokeData = window.ARAMAIC_STROKES && window.ARAMAIC_STROKES[step.letter];
+      if (strokeData && strokeData.audioKey) autoPlayKey = strokeData.audioKey;
       stage.innerHTML = `
-        <div class="open-card">
+        <div class="open-card ${enterCls}">
           <h2 class="step-prompt">${esc(step.name)} · ${esc(step.sound)}</h2>
           <p class="step-guide">Watch the numbered stroke order, then trace with your finger or mouse.</p>
           <div class="trace-wrap">
             <div class="trace-guide" dir="rtl">${esc(step.letter)}</div>
-            ${buildTraceOverlaySVG(strokeData)}
+            ${buildTraceOverlaySVG(strokeData, state.hideTraceArrows)}
             <canvas id="trace-canvas" class="trace-canvas"></canvas>
           </div>
           <p class="footnote">${esc(step.hint || 'Follow the numbered arrows in order.')}</p>
           <div class="trace-controls">
             ${strokeData && strokeData.audioKey ? `<button class="btn-audio btn-audio-sm" data-play="${strokeData.audioKey}" data-rate="1">${SVG.play} Listen</button>` : ''}
             ${strokeData ? `<button type="button" id="trace-replay" class="btn-audio btn-audio-sm">Watch stroke</button>` : ''}
+            ${strokeData ? `<button type="button" id="trace-toggle-arrows" class="link-btn">${state.hideTraceArrows ? 'Show arrows' : 'Hide arrows'}</button>` : ''}
             <button type="button" id="trace-clear" class="link-btn">Clear</button>
           </div>
         </div>`;
       initTraceCanvas();
-      if (strokeData) {
-        strokeAnimTimer = setTimeout(() => animateLetterStrokes(), 280);
+      if (strokeData && !state.hideTraceArrows) {
+        strokeAnimTimer = setTimeout(() => animateLetterStrokes(), 260);
       }
       nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
     } else if (step.type === 'type') {
+      if (step.audioKey) autoPlayKey = step.audioKey;
       const keysHTML = (step.keys || []).map((k) =>
-        `<button class="key-btn" data-key="${esc(k)}" ${state.stepChecked ? 'disabled' : ''}>${esc(k)}</button>`
-      ).join('') + `<button class="key-btn key-back" data-key-back ${state.stepChecked ? 'disabled' : ''}>⌫</button>`;
+        `<button type="button" class="key-btn" data-key="${esc(k)}">${esc(k)}</button>`
+      ).join('') + `<button type="button" class="key-btn key-back" data-key-back ${state.stepSolved ? 'disabled' : ''}>⌫</button>`;
 
       stage.innerHTML = `
-        <div class="open-card">
+        <div class="open-card ${enterCls}">
+          ${retryBadgeHTML}
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
           <p class="step-guide">Tap each letter to hear it and spell the word — vowels fill in automatically.</p>
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
           <input id="type-input" class="type-input" dir="rtl" lang="arc" autocomplete="off" spellcheck="false"
-                 placeholder="Type here" value="${esc(state.typedAnswer)}" ${state.stepChecked ? 'disabled' : ''}>
+                 placeholder="Type here" value="${esc(state.typedAnswer)}" ${state.stepSolved ? 'disabled' : ''}>
           <div class="keypad">${keysHTML}</div>
+          ${!state.stepSolved ? `
+            <div class="step-sub-actions">
+              <button type="button" id="btn-type-hint" class="link-btn">Hint</button>
+              ${state.stepAttemptedWrong ? `<button type="button" id="btn-show-answer" class="link-btn">Show answer</button>` : ''}
+            </div>` : ''}
         </div>`;
       const inp = document.getElementById('type-input');
       if (inp) {
         inp.addEventListener('input', () => {
+          if (state.stepSolved) return;
           const prevLen = state.typedAnswer.length;
           state.typedAnswer = inp.value;
           if (state.typedAnswer.length > prevLen) {
@@ -627,14 +710,17 @@
             const lk = WORD_LEXICON.letterAudioMap[lastChar];
             if (lk) playAudio(lk, 1.0);
           }
-          nextBtn.disabled = !state.stepChecked && state.typedAnswer.trim().length === 0;
+          stage.querySelectorAll('.key-btn.key-hint').forEach((b) => b.classList.remove('key-hint'));
+          if (state.stepAttemptedWrong) clearFeedback();
+          nextBtn.disabled = state.typedAnswer.trim().length === 0;
         });
       }
-      nextBtn.textContent = state.stepChecked ? 'Continue' : 'Check';
-      nextBtn.disabled = !state.stepChecked && state.typedAnswer.trim().length === 0;
+      nextBtn.textContent = state.stepSolved ? 'Continue' : 'Check';
+      nextBtn.disabled = !state.stepSolved && state.typedAnswer.trim().length === 0;
     } else if (step.type === 'intro') {
+      if (step.audioKey) autoPlayKey = step.audioKey;
       stage.innerHTML = `
-        <div class="open-card">
+        <div class="open-card ${enterCls}">
           <p class="step-guide" style="margin-top:0;">Listen and say the word aloud before continuing.</p>
           <div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
@@ -645,33 +731,40 @@
       nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
     } else if (step.type === 'mcq') {
+      if (step.audioKey) autoPlayKey = step.audioKey;
       const opts = step.options.map((opt) => {
         let cls = 'mcq-opt';
-        if (state.stepChecked) {
+        if (state.stepSolved) {
           if (opt === step.answer) cls += ' correct';
-          else if (opt === state.mcqPick) cls += ' wrong';
-        } else if (opt === state.mcqPick) {
-          cls += ' selected';
+          else if (opt === state.mcqWrongPick) cls += ' wrong';
+        } else {
+          if (opt === state.mcqPick) cls += ' selected';
+          if (opt === state.mcqWrongPick) cls += ' wrong';
         }
-        return `<button class="${cls}" data-mcq="${esc(opt)}">${esc(opt)}</button>`;
+        return `<button type="button" class="${cls}" data-mcq="${esc(opt)}">${esc(opt)}</button>`;
       }).join('');
 
       stage.innerHTML = `
-        <div class="open-card">
+        <div class="open-card ${enterCls}">
+          ${retryBadgeHTML}
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
           <p class="step-guide">Choose the matching answer, then tap Check.</p>
           ${step.script ? `<div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>` : ''}
           ${step.phonetic && prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
           <div class="mcq-list">${opts}</div>
+          ${!state.stepSolved && state.stepAttemptedWrong ? `
+            <div class="step-sub-actions">
+              <button type="button" id="btn-show-answer" class="link-btn">Show answer</button>
+            </div>` : ''}
         </div>`;
-      nextBtn.textContent = state.stepChecked ? 'Continue' : 'Check';
-      nextBtn.disabled = !state.stepChecked && !state.mcqPick;
+      nextBtn.textContent = state.stepSolved ? 'Continue' : 'Check';
+      nextBtn.disabled = !state.stepSolved && !state.mcqPick;
     } else if (step.type === 'build') {
       const usedSet = new Set(state.buildChosen.map((c) => c.poolIdx));
       const slotsHTML = state.buildChosen.length
         ? state.buildChosen.map((c, i) => `
-            <button class="token-btn" data-remove-slot="${i}">
+            <button type="button" class="token-btn" data-remove-slot="${i}">
               <span class="t-scr">${esc(c.script)}</span>
               ${prefs.phonetics ? `<span class="t-ph">${esc(c.phonetic)}</span>` : ''}
             </button>`).join('')
@@ -680,7 +773,7 @@
       const poolHTML = step.pool.map((tok, idx) => {
         const hit = state.showBuildHints ? lookupWord(tok.script) : null;
         return `
-          <button class="token-btn ${usedSet.has(idx) ? 'used' : ''}" data-add-pool="${idx}">
+          <button type="button" class="token-btn ${usedSet.has(idx) ? 'used' : ''}" data-add-pool="${idx}">
             <span class="t-scr">${esc(tok.script)}</span>
             ${prefs.phonetics ? `<span class="t-ph">${esc(tok.phonetic)}</span>` : ''}
             ${state.showBuildHints && hit && hit.english ? `<span class="t-en">${esc(hit.english)}</span>` : ''}
@@ -688,21 +781,27 @@
       }).join('');
 
       stage.innerHTML = `
-        <div class="open-card">
+        <div class="open-card ${enterCls}">
+          ${retryBadgeHTML}
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
           <p class="step-guide">Tap each word to hear it and build the phrase right-to-left.</p>
           ${step.hint ? `<p class="footnote" style="margin-top:-0.35rem;">${esc(step.hint)}</p>` : ''}
           <div class="build-slots">${slotsHTML}</div>
           <div class="build-pool">${poolHTML}</div>
-          ${!state.stepChecked ? `<div style="margin-top:0.85rem;"><button type="button" id="toggle-build-hints" class="link-btn">${state.showBuildHints ? 'Hide word meanings' : 'Show word meanings'}</button></div>` : ''}
-          ${state.stepChecked ? audioButtonsHTML(step.audioKey) : ''}
+          ${!state.stepSolved ? `
+            <div class="step-sub-actions">
+              <button type="button" id="toggle-build-hints" class="link-btn">${state.showBuildHints ? 'Hide word meanings' : 'Show word meanings'}</button>
+              ${state.stepAttemptedWrong ? `<button type="button" id="btn-show-answer" class="link-btn">Show answer</button>` : ''}
+            </div>` : ''}
+          ${state.stepSolved ? audioButtonsHTML(step.audioKey) : ''}
         </div>`;
-      nextBtn.textContent = state.stepChecked ? 'Continue' : 'Check';
-      nextBtn.disabled = !state.stepChecked && state.buildChosen.length === 0;
+      nextBtn.textContent = state.stepSolved ? 'Continue' : 'Check';
+      nextBtn.disabled = !state.stepSolved && state.buildChosen.length === 0;
     } else if (step.type === 'speak') {
+      if (step.audioKey) autoPlayKey = step.audioKey;
       const peek = renderPeekPhrase(step.script, scriptCls, '2.15rem');
       stage.innerHTML = `
-        <div class="open-card">
+        <div class="open-card ${enterCls}">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
           <p class="step-guide">${peek.interactiveCount > 0 ? 'Tap any underlined word to hear it and see its meaning.' : 'Listen, then speak the phrase aloud.'}</p>
           ${peek.interactiveCount > 0 ? peek.html : `<div class="display-script ${scriptCls}" style="font-size:2.15rem;" dir="rtl">${esc(step.script)}</div>`}
@@ -719,6 +818,59 @@
       const micBtn = document.getElementById('speak-mic-btn');
       if (micBtn) micBtn.addEventListener('click', () => recordVoice(micBtn, document.getElementById('speak-audio-slot')));
     }
+
+    // Automatically speak audio when a new card enters
+    if (isNewStep && autoPlayKey) {
+      autoPlayTimer = setTimeout(() => playAudio(autoPlayKey, 1.0), 180);
+    }
+  }
+
+  function giveTypeHint() {
+    const item = state.lessonQueue[state.stepIndex];
+    if (!item || item.step.type !== 'type' || state.stepSolved) return;
+    const step = item.step;
+    const target = stripVowels(step.targetConsonants);
+    const typed = stripVowels(state.typedAnswer);
+
+    let matchLen = 0;
+    while (matchLen < typed.length && matchLen < target.length && typed[matchLen] === target[matchLen]) {
+      matchLen += 1;
+    }
+
+    // If the user mistyped beyond the matching prefix, gently trim back to the valid prefix
+    if (typed.length > matchLen) {
+      state.typedAnswer = target.slice(0, matchLen);
+      const inp = document.getElementById('type-input');
+      if (inp) inp.value = state.typedAnswer;
+      document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
+    }
+
+    const nextChar = target[matchLen];
+    if (!nextChar) return;
+
+    const stage = document.getElementById('lesson-stage');
+    stage.querySelectorAll('.key-btn.key-hint').forEach((b) => b.classList.remove('key-hint'));
+    const btn = Array.from(stage.querySelectorAll('[data-key]')).find((b) => stripVowels(b.dataset.key) === nextChar);
+    if (btn) btn.classList.add('key-hint');
+
+    const lk = WORD_LEXICON.letterAudioMap[nextChar];
+    if (lk) playAudio(lk, 1.0);
+    showFeedback('good', 'Next letter highlighted — tap it to add.');
+  }
+
+  function revealMissedAnswer() {
+    const item = state.lessonQueue[state.stepIndex];
+    if (!item || state.stepSolved) return;
+    const step = item.step;
+    state.stepSolved = true;
+    renderLessonStep(false);
+    const msg = step.type === 'mcq'
+      ? `Answer: ${step.answer}`
+      : step.type === 'type'
+        ? `Spelling: ${step.targetScript}`
+        : `${step.fullScript} (${step.fullPhonetic})`;
+    showFeedback('bad', msg);
+    if (step.audioKey) playAudio(step.audioKey, 1.0);
   }
 
   document.getElementById('lesson-stage').addEventListener('click', (e) => {
@@ -742,88 +894,140 @@
       return;
     }
 
-    if (e.target.closest('#toggle-build-hints') && !state.stepChecked) {
+    if (e.target.closest('#btn-type-hint')) {
+      giveTypeHint();
+      return;
+    }
+
+    if (e.target.closest('#btn-show-answer')) {
+      revealMissedAnswer();
+      return;
+    }
+
+    if (e.target.closest('#toggle-build-hints') && !state.stepSolved) {
       state.showBuildHints = !state.showBuildHints;
-      renderLessonStep();
+      renderLessonStep(false);
       return;
     }
 
     const keyBtn = e.target.closest('[data-key]');
-    if (keyBtn && !state.stepChecked) {
+    if (keyBtn) {
       const ch = keyBtn.dataset.key;
       const lk = WORD_LEXICON.letterAudioMap[stripVowels(ch)];
       if (lk) playAudio(lk, 1.0);
-      state.typedAnswer += ch;
-      const inp = document.getElementById('type-input');
-      if (inp) inp.value = state.typedAnswer;
-      document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
+      if (!state.stepSolved) {
+        keyBtn.classList.remove('key-hint');
+        state.typedAnswer += ch;
+        const inp = document.getElementById('type-input');
+        if (inp) inp.value = state.typedAnswer;
+        if (state.stepAttemptedWrong) clearFeedback();
+        document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
+      }
       return;
     }
-    if (e.target.closest('[data-key-back]') && !state.stepChecked) {
+
+    if (e.target.closest('[data-key-back]') && !state.stepSolved) {
       state.typedAnswer = state.typedAnswer.slice(0, -1);
       const inp = document.getElementById('type-input');
       if (inp) inp.value = state.typedAnswer;
+      document.getElementById('lesson-stage').querySelectorAll('.key-btn.key-hint').forEach((b) => b.classList.remove('key-hint'));
+      if (state.stepAttemptedWrong) clearFeedback();
       document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
       return;
     }
-    const mcqBtn = e.target.closest('[data-mcq]');
-    if (mcqBtn && !state.stepChecked) { state.mcqPick = mcqBtn.dataset.mcq; renderLessonStep(); return; }
 
-    const addBtn = e.target.closest('[data-add-pool]');
-    if (addBtn && !state.stepChecked) {
-      const idx = Number(addBtn.dataset.addPool);
-      const step = state.activeLesson.steps[state.stepIndex];
-      const tok = step.pool[idx];
-      const hit = lookupWord(tok.script);
-      if (hit && hit.audioKey) playAudio(hit.audioKey, 1.0);
-      state.buildChosen.push({ poolIdx: idx, ...tok });
-      renderLessonStep();
+    const mcqBtn = e.target.closest('[data-mcq]');
+    if (mcqBtn && !state.stepSolved) {
+      state.mcqPick = mcqBtn.dataset.mcq;
+      state.mcqWrongPick = null;
+      const stage = document.getElementById('lesson-stage');
+      stage.querySelectorAll('.mcq-opt').forEach((b) => {
+        b.classList.toggle('selected', b === mcqBtn);
+        b.classList.remove('wrong');
+      });
+      if (state.stepAttemptedWrong) clearFeedback();
+      document.getElementById('lesson-next-btn').disabled = false;
       return;
     }
+
+    const addBtn = e.target.closest('[data-add-pool]');
+    if (addBtn) {
+      const idx = Number(addBtn.dataset.addPool);
+      const item = state.lessonQueue[state.stepIndex];
+      const tok = item && item.step.pool ? item.step.pool[idx] : null;
+      if (tok) {
+        const hit = lookupWord(tok.script);
+        if (hit && hit.audioKey) playAudio(hit.audioKey, 1.0);
+        if (!state.stepSolved) {
+          state.buildChosen.push({ poolIdx: idx, ...tok });
+          if (state.stepAttemptedWrong) clearFeedback();
+          renderLessonStep(false);
+        }
+      }
+      return;
+    }
+
     const remBtn = e.target.closest('[data-remove-slot]');
-    if (remBtn && !state.stepChecked) {
+    if (remBtn) {
       const slotIdx = Number(remBtn.dataset.removeSlot);
       const chosen = state.buildChosen[slotIdx];
       if (chosen) {
         const hit = lookupWord(chosen.script);
         if (hit && hit.audioKey) playAudio(hit.audioKey, 1.0);
       }
-      state.buildChosen.splice(slotIdx, 1);
-      renderLessonStep();
+      if (!state.stepSolved) {
+        state.buildChosen.splice(slotIdx, 1);
+        if (state.stepAttemptedWrong) clearFeedback();
+        renderLessonStep(false);
+      }
     }
   });
 
   document.getElementById('lesson-next-btn').addEventListener('click', () => {
     const lesson = state.activeLesson;
     if (!lesson) return;
-    if (state.stepIndex >= lesson.steps.length) { closeLesson(); return; }
+    if (state.stepIndex >= state.lessonQueue.length) { closeLesson(); return; }
 
-    const step = lesson.steps[state.stepIndex];
-    const fb = document.getElementById('lesson-feedback');
+    const item = state.lessonQueue[state.stepIndex];
+    const step = item.step;
 
-    if ((step.type === 'mcq' || step.type === 'build' || step.type === 'type') && !state.stepChecked) {
-      state.stepChecked = true;
+    if ((step.type === 'mcq' || step.type === 'build' || step.type === 'type') && !state.stepSolved) {
       let isRight = false;
       if (step.type === 'mcq') isRight = state.mcqPick === step.answer;
       else if (step.type === 'build') isRight = state.buildChosen.map((c) => c.script).join(' ') === step.answerTokens.join(' ');
       else if (step.type === 'type') isRight = stripVowels(state.typedAnswer) === stripVowels(step.targetConsonants);
 
-      renderLessonStep();
-      fb.className = 'lesson-feedback ' + (isRight ? 'good' : 'bad');
-      fb.textContent = isRight
-        ? (step.type === 'type' ? `Correct — ${step.targetScript}` : 'Correct')
-        : (step.type === 'mcq' ? `Answer: ${step.answer}` : step.type === 'type' ? `Spelling: ${step.targetScript}` : `${step.fullScript} (${step.fullPhonetic})`);
-      if (step.audioKey) playAudio(step.audioKey, 1.0);
+      if (isRight) {
+        state.stepSolved = true;
+        state.stepAttemptedWrong = false;
+        renderLessonStep(false);
+        showFeedback('good', step.type === 'type' ? `Correct — ${step.targetScript}` : 'Correct');
+        if (step.audioKey) playAudio(step.audioKey, 1.0);
+        return;
+      }
+
+      // Option C: Keep controls unlocked so user can hear letters/words and fix it,
+      // and queue this step to return once more at the end of the lesson.
+      state.stepAttemptedWrong = true;
+      if (!item.isRetry && !item.missedOnce) {
+        item.missedOnce = true;
+        state.lessonQueue.push({ step: item.step, isRetry: true, missedOnce: false });
+      }
+      if (step.type === 'mcq') state.mcqWrongPick = state.mcqPick;
+
+      renderLessonStep(false);
+      const nudge = step.type === 'type'
+        ? 'Not quite — keep tapping letters to hear them, try again, or tap Hint.'
+        : step.type === 'build'
+          ? 'Not quite — tap words to hear them and adjust the order, or show meanings.'
+          : 'Not quite — try another choice.';
+      showFeedback('bad', nudge);
       return;
     }
 
     state.stepIndex += 1;
-    state.stepChecked = false;
-    state.mcqPick = null;
-    state.buildChosen = [];
-    state.showBuildHints = false;
-    state.typedAnswer = '';
-    renderLessonStep();
+    resetStepInteractionState();
+    renderLessonStep(true);
   });
 
   document.getElementById('lesson-close').addEventListener('click', closeLesson);
