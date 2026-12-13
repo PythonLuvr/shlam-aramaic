@@ -473,14 +473,61 @@ h1, h2, h3 {
 
 .token-btn .t-scr { font-family: var(--font-hebrew); font-size: 1.4rem; line-height: 1.2; }
 .token-btn .t-ph { font-size: 0.7rem; color: var(--sage); }
+.token-btn .t-en { font-size: 0.68rem; color: var(--ink-soft); }
 .token-btn.used { opacity: 0.28; pointer-events: none; }
 
-/* Tracing Canvas */
+/* Clear 1-line lesson micro-instruction */
+.step-guide {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin: -0.55rem 0 0.9rem;
+}
+
+/* Duolingo-style dotted-underline tappable words inside lessons */
+.peek-flow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  direction: rtl;
+  gap: 0.25rem 0.45rem;
+  margin: 0.35rem 0;
+}
+
+.peek-word {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px dotted var(--sage-light);
+  padding: 0.08rem 0.22rem;
+  color: var(--ink);
+  cursor: pointer;
+  border-radius: 4px 4px 0 0;
+  transition: background 0.15s ease;
+}
+
+.peek-word:hover, .peek-word.active {
+  background: var(--sage-tint);
+  border-bottom-color: var(--sage);
+}
+
+.peek-pill {
+  display: inline-block;
+  margin: 0.55rem auto 0.15rem;
+  padding: 0.38rem 0.85rem;
+  background: var(--sage-tint);
+  border: 1px solid var(--sage-light);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.peek-pill strong { color: var(--sage); font-weight: 600; }
+
+/* Tracing Canvas with Stroke-Order SVG Overlay */
 .trace-wrap {
   position: relative;
   width: 220px;
   height: 220px;
-  margin: 1rem auto 0.65rem;
+  margin: 0.75rem auto 0.55rem;
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -496,13 +543,30 @@ h1, h2, h3 {
   font-family: var(--font-hebrew);
   font-size: 8.5rem;
   color: var(--sage);
-  opacity: 0.15;
+  opacity: 0.13;
   pointer-events: none;
   user-select: none;
   line-height: 1;
 }
 
-.trace-canvas { position: relative; width: 100%; height: 100%; cursor: crosshair; display: block; }
+.trace-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.trace-canvas { position: relative; z-index: 3; width: 100%; height: 100%; cursor: crosshair; display: block; }
+
+.trace-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.45rem;
+}
 
 /* Typing Drill */
 .type-input {

@@ -42,11 +42,14 @@
     stepChecked: false,
     mcqPick: null,
     buildChosen: [],
+    showBuildHints: false,
     typedAnswer: '',
   };
 
   let currentAudio = null;
   let activeRecorder = null;
+  let strokeAnimFrame = null;
+  let strokeAnimTimer = null;
 
   function loadJSON(key, fallback) {
     try {
@@ -257,27 +260,216 @@
     }
   }
 
+  // ==================== WORD LEXICON & TAP-TO-PEEK (v11) ====================
+  function stripVowels(str) {
+    return String(str || '').replace(/[\u0591-\u05C7\s\-־]/g, '');
+  }
+
+  const WORD_LEXICON = (function buildWordLexicon() {
+    const exact = new Map();
+    const stripped = new Map();
+
+    function register(script, info) {
+      if (!script) return;
+      const clean = String(script).trim();
+      if (!clean) return;
+      const prev = exact.get(clean) || {};
+      exact.set(clean, {
+        phonetic: prev.phonetic || info.phonetic || '',
+        english: prev.english || info.english || '',
+        audioKey: prev.audioKey || info.audioKey || ''
+      });
+      const st = stripVowels(clean);
+      if (st) {
+        const prevS = stripped.get(st) || {};
+        stripped.set(st, {
+          phonetic: prevS.phonetic || info.phonetic || '',
+          english: prevS.english || info.english || '',
+          audioKey: prevS.audioKey || info.audioKey || ''
+        });
+      }
+    }
+
+    // 1. Explicit compound/lesson tokens with dedicated audio clips
+    const compoundTokens = {
+      'וְרַב': { phonetic: 've-rav', english: 'and great', audioKey: 'tok_verav' },
+      'חַיָּא': { phonetic: 'chai-ya', english: 'the living', audioKey: 'tok_chaiya' },
+      'לְעָלְמִין': { phonetic: 'le-al-min', english: 'forever', audioKey: 'tok_lealmin' },
+      'בִּשְׁמַיָּא': { phonetic: 'bi-shmay-ya', english: 'in heaven', audioKey: 'tok_bishmayya' },
+      'וּבְאַרְעָא': { phonetic: 'u-ve-ar-a', english: 'and on earth', audioKey: 'tok_uveara' },
+      'וּמְשַׁבַּח': { phonetic: 'u-me-shab-bach', english: 'and praising', audioKey: 'tok_umeshabbach' },
+      'דִּי־אֱלָהָא': { phonetic: 'di e-la-ha', english: 'of God', audioKey: 'tok_di_elaha' },
+      'לַנָא': { phonetic: 'la-na', english: 'to us', audioKey: 'tok_lana' },
+      'אֱלָהּ': { phonetic: 'e-lah', english: 'God (of…)', audioKey: 'tok_elah' },
+      'דִּי': { phonetic: 'di', english: 'who / that / for', audioKey: 'tok_di' },
+      'וּגְבוּרְתָא': { phonetic: 'u-ge-vur-ta', english: 'and might', audioKey: 'tok_ugevurta' },
+      'וְאַנְתָּה': { phonetic: 've-an-ta', english: 'and You', audioKey: 'tok_veanta' },
+      'וְחָכְמְתָא': { phonetic: 've-chokh-me-ta', english: 'and wisdom', audioKey: 'tok_vechokhmeta' },
+      'מִן־עָלְמָא': { phonetic: 'min al-ma', english: 'from eternity', audioKey: 'tok_min_alma' },
+      'וְעַד': { phonetic: 've-ad', english: 'and until', audioKey: 'tok_vead' },
+      'עָלְמָא': { phonetic: 'al-ma', english: 'eternity / forever', audioKey: 'tok_alma' }
+    };
+    Object.keys(compoundTokens).forEach((k) => register(k, compoundTokens[k]));
+
+    // 2. All lesson intro cards (verified audio + meanings)
+    (window.ARAMAIC_UNITS || []).forEach((u) => {
+      u.lessons.forEach((l) => {
+        l.steps.forEach((s) => {
+          if (s.type === 'intro') {
+            register(s.script, { phonetic: s.phonetic, english: s.english, audioKey: s.audioKey });
+          }
+        });
+      });
+    });
+
+    // 3. Prayer Core & Glossary vocabulary
+    (window.ARAMAIC_VOCAB || []).forEach((v) => {
+      register(v.aramaic, { phonetic: v.phonetic, english: v.english, audioKey: v.audioKey });
+    });
+
+    // 4. Verified prayer words (Daniel & Peshitta Lord's Prayer)
+    (window.ARAMAIC_PRAYERS || []).forEach((p) => {
+      p.lines.forEach((ln) => {
+        ln.words.forEach((w) => {
+          register(w.script, { phonetic: w.phonetic, english: w.meaning });
+        });
+      });
+    });
+
+    // 5. Individual alphabet letters (with stroke audio when available)
+    ((window.ARAMAIC_SCRIPT_GUIDE && window.ARAMAIC_SCRIPT_GUIDE.alphabet) || []).forEach((a) => {
+      const st = window.ARAMAIC_STROKES && window.ARAMAIC_STROKES[a.letter];
+      register(a.letter, { phonetic: a.name, english: a.sound, audioKey: st ? st.audioKey : '' });
+    });
+
+    return { exact, stripped };
+  })();
+
+  function lookupWord(raw) {
+    if (!raw) return null;
+    const clean = String(raw).trim().replace(/^[\s.,;:!?()·→←]+|[\s.,;:!?()·→←]+$/g, '');
+    if (!clean || /^[A-Za-z0-9\s\-']+$/i.test(clean)) return null;
+    if (WORD_LEXICON.exact.has(clean)) return WORD_LEXICON.exact.get(clean);
+    const st = stripVowels(clean);
+    if (st && WORD_LEXICON.stripped.has(st)) return WORD_LEXICON.stripped.get(st);
+    return null;
+  }
+
+  function renderPeekPhrase(text, scriptCls, fontSize = '2.05rem') {
+    const tokens = String(text || '').trim().split(/\s+/).filter(Boolean);
+    let interactiveCount = 0;
+    const parts = tokens.map((tok) => {
+      const hit = lookupWord(tok);
+      if (hit && (hit.english || hit.audioKey)) {
+        interactiveCount += 1;
+        return `<button type="button" class="peek-word ${scriptCls}" style="font-size:${fontSize};" data-peek="${esc(tok)}">${esc(tok)}</button>`;
+      }
+      return `<span class="${scriptCls}" style="font-size:${fontSize};align-self:center;color:var(--ink-soft);">${esc(tok)}</span>`;
+    }).join('');
+    return {
+      interactiveCount,
+      html: `<div class="peek-flow">${parts}</div><div id="lesson-peek-pill" class="peek-pill hidden"></div>`
+    };
+  }
+
   // ==================== LESSON RUNNER ====================
+  function cancelStrokeAnimation() {
+    if (strokeAnimFrame) { cancelAnimationFrame(strokeAnimFrame); strokeAnimFrame = null; }
+    if (strokeAnimTimer) { clearTimeout(strokeAnimTimer); strokeAnimTimer = null; }
+  }
+
   function startLesson(lesson) {
     state.activeLesson = lesson;
     state.stepIndex = 0;
     state.stepChecked = false;
     state.mcqPick = null;
     state.buildChosen = [];
+    state.showBuildHints = false;
     state.typedAnswer = '';
     document.getElementById('lesson-overlay').classList.remove('hidden');
     renderLessonStep();
   }
 
   function closeLesson() {
+    cancelStrokeAnimation();
     if (currentAudio) { currentAudio.pause(); currentAudio = null; }
     state.activeLesson = null;
     document.getElementById('lesson-overlay').classList.add('hidden');
     renderLearnPath();
   }
 
-  function stripVowels(str) {
-    return String(str || '').replace(/[\u0591-\u05C7\s\-־]/g, '');
+  function buildTraceOverlaySVG(strokeData) {
+    if (!strokeData || !strokeData.strokes || !strokeData.strokes.length) return '';
+    const paths = strokeData.strokes.map((st, idx) => `
+      <path class="guide-stroke-path" data-stroke-idx="${idx}" d="${st.d}"
+            fill="none" stroke="var(--sage)" stroke-width="2.4"
+            stroke-dasharray="4 4" stroke-linecap="round" opacity="0.62"
+            marker-end="url(#stroke-arrow)"/>
+    `).join('');
+
+    const badges = strokeData.strokes.map((st, idx) => {
+      const sx = st.start[0];
+      const sy = st.start[1];
+      return `
+        <circle cx="${sx}" cy="${sy}" r="9.5" fill="var(--sage)" opacity="0.92"/>
+        <text x="${sx}" y="${sy + 3.5}" text-anchor="middle"
+              font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="#fdfcf8">${idx + 1}</text>`;
+    }).join('');
+
+    return `
+      <svg id="trace-overlay" class="trace-overlay" viewBox="0 0 220 220" aria-hidden="true">
+        <defs>
+          <marker id="stroke-arrow" viewBox="0 0 10 10" refX="7" refY="5"
+                  markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--sage)"/>
+          </marker>
+        </defs>
+        ${paths}
+        ${badges}
+        <circle id="trace-pen-dot" cx="0" cy="0" r="6" fill="var(--sage)" stroke="#fdfcf8" stroke-width="2" opacity="0"/>
+      </svg>`;
+  }
+
+  function animateLetterStrokes() {
+    cancelStrokeAnimation();
+    const overlay = document.getElementById('trace-overlay');
+    const dot = document.getElementById('trace-pen-dot');
+    if (!overlay || !dot) return;
+    const paths = Array.from(overlay.querySelectorAll('.guide-stroke-path'));
+    if (!paths.length) return;
+
+    let idx = 0;
+
+    function runStroke() {
+      if (idx >= paths.length) {
+        dot.setAttribute('opacity', '0');
+        return;
+      }
+      const path = paths[idx];
+      const len = path.getTotalLength();
+      const duration = Math.max(480, Math.min(950, len * 4.5));
+      const startTime = performance.now();
+      dot.setAttribute('opacity', '0.95');
+
+      function frame(now) {
+        const rawT = Math.min(1, (now - startTime) / duration);
+        // Smooth ease-in-out
+        const t = rawT < 0.5 ? 2 * rawT * rawT : -1 + (4 - 2 * rawT) * rawT;
+        const pt = path.getPointAtLength(len * t);
+        dot.setAttribute('cx', pt.x.toFixed(1));
+        dot.setAttribute('cy', pt.y.toFixed(1));
+
+        if (rawT < 1) {
+          strokeAnimFrame = requestAnimationFrame(frame);
+        } else {
+          idx += 1;
+          strokeAnimTimer = setTimeout(runStroke, 240);
+        }
+      }
+      strokeAnimFrame = requestAnimationFrame(frame);
+    }
+
+    runStroke();
   }
 
   function initTraceCanvas() {
@@ -317,9 +509,13 @@
 
     const clearBtn = document.getElementById('trace-clear');
     if (clearBtn) clearBtn.addEventListener('click', () => ctx.clearRect(0, 0, 220, 220));
+
+    const replayBtn = document.getElementById('trace-replay');
+    if (replayBtn) replayBtn.addEventListener('click', () => animateLetterStrokes());
   }
 
   function renderLessonStep() {
+    cancelStrokeAnimation();
     const lesson = state.activeLesson;
     if (!lesson) return;
 
@@ -353,30 +549,42 @@
     const scriptCls = step.scriptType === 'syriac' ? 'script-syriac' : 'script-hebrew';
 
     if (step.type === 'rule') {
+      const peek = renderPeekPhrase(step.exampleScript, scriptCls, '1.75rem');
       stage.innerHTML = `
         <div class="open-card">
           <h2 class="step-prompt">${esc(step.title)}</h2>
           <p style="margin:0;">${esc(step.body)}</p>
           <div class="rule-example">
-            <div class="display-script ${scriptCls}" style="font-size:1.75rem;" dir="rtl">${esc(step.exampleScript)}</div>
+            ${peek.interactiveCount > 0 ? peek.html : `<div class="display-script ${scriptCls}" style="font-size:1.75rem;" dir="rtl">${esc(step.exampleScript)}</div>`}
             ${prefs.phonetics ? `<div class="display-phonetic" style="font-size:0.9rem;">${esc(step.examplePhonetic)}</div>` : ''}
           </div>
+          ${peek.interactiveCount > 0 ? `<p class="footnote" style="margin-top:0.5rem;">Tap any underlined word to hear it and see its meaning.</p>` : ''}
           <p class="footnote">${esc(step.source)}</p>
         </div>`;
       nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
     } else if (step.type === 'trace') {
+      const strokeData = window.ARAMAIC_STROKES && window.ARAMAIC_STROKES[step.letter];
       stage.innerHTML = `
         <div class="open-card">
           <h2 class="step-prompt">${esc(step.name)} · ${esc(step.sound)}</h2>
+          <p class="step-guide">Watch the numbered stroke order, then trace with your finger or mouse.</p>
           <div class="trace-wrap">
             <div class="trace-guide" dir="rtl">${esc(step.letter)}</div>
+            ${buildTraceOverlaySVG(strokeData)}
             <canvas id="trace-canvas" class="trace-canvas"></canvas>
           </div>
-          <p class="footnote">${esc(step.hint || 'Trace the letter.')}</p>
-          <button id="trace-clear" class="link-btn" style="margin-top:0.5rem;">Clear</button>
+          <p class="footnote">${esc(step.hint || 'Follow the numbered arrows in order.')}</p>
+          <div class="trace-controls">
+            ${strokeData && strokeData.audioKey ? `<button class="btn-audio btn-audio-sm" data-play="${strokeData.audioKey}" data-rate="1">${SVG.play} Listen</button>` : ''}
+            ${strokeData ? `<button type="button" id="trace-replay" class="btn-audio btn-audio-sm">Watch stroke</button>` : ''}
+            <button type="button" id="trace-clear" class="link-btn">Clear</button>
+          </div>
         </div>`;
       initTraceCanvas();
+      if (strokeData) {
+        strokeAnimTimer = setTimeout(() => animateLetterStrokes(), 280);
+      }
       nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
     } else if (step.type === 'type') {
@@ -387,6 +595,7 @@
       stage.innerHTML = `
         <div class="open-card">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
+          <p class="step-guide">Tap the letters below or type with a Hebrew keyboard — vowels fill in automatically.</p>
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
           <input id="type-input" class="type-input" dir="rtl" lang="arc" autocomplete="off" spellcheck="false"
@@ -405,6 +614,7 @@
     } else if (step.type === 'intro') {
       stage.innerHTML = `
         <div class="open-card">
+          <p class="step-guide" style="margin-top:0;">Listen and say the word aloud before continuing.</p>
           <div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
@@ -428,6 +638,7 @@
       stage.innerHTML = `
         <div class="open-card">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
+          <p class="step-guide">Choose the matching answer, then tap Check.</p>
           ${step.script ? `<div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>` : ''}
           ${step.phonetic && prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
@@ -443,29 +654,37 @@
               <span class="t-scr">${esc(c.script)}</span>
               ${prefs.phonetics ? `<span class="t-ph">${esc(c.phonetic)}</span>` : ''}
             </button>`).join('')
-        : `<span class="meta-line" style="direction:ltr;align-self:center;">Select words in order</span>`;
+        : `<span class="meta-line" style="direction:ltr;align-self:center;">Tap words below in order</span>`;
 
-      const poolHTML = step.pool.map((tok, idx) => `
-        <button class="token-btn ${usedSet.has(idx) ? 'used' : ''}" data-add-pool="${idx}">
-          <span class="t-scr">${esc(tok.script)}</span>
-          ${prefs.phonetics ? `<span class="t-ph">${esc(tok.phonetic)}</span>` : ''}
-        </button>`).join('');
+      const poolHTML = step.pool.map((tok, idx) => {
+        const hit = state.showBuildHints ? lookupWord(tok.script) : null;
+        return `
+          <button class="token-btn ${usedSet.has(idx) ? 'used' : ''}" data-add-pool="${idx}">
+            <span class="t-scr">${esc(tok.script)}</span>
+            ${prefs.phonetics ? `<span class="t-ph">${esc(tok.phonetic)}</span>` : ''}
+            ${state.showBuildHints && hit && hit.english ? `<span class="t-en">${esc(hit.english)}</span>` : ''}
+          </button>`;
+      }).join('');
 
       stage.innerHTML = `
         <div class="open-card">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          <p class="footnote">${esc(step.hint || '')}</p>
+          <p class="step-guide">Tap each word to hear it and build the phrase right-to-left.</p>
+          ${step.hint ? `<p class="footnote" style="margin-top:-0.35rem;">${esc(step.hint)}</p>` : ''}
           <div class="build-slots">${slotsHTML}</div>
           <div class="build-pool">${poolHTML}</div>
+          ${!state.stepChecked ? `<div style="margin-top:0.85rem;"><button type="button" id="toggle-build-hints" class="link-btn">${state.showBuildHints ? 'Hide word meanings' : 'Show word meanings'}</button></div>` : ''}
           ${state.stepChecked ? audioButtonsHTML(step.audioKey) : ''}
         </div>`;
       nextBtn.textContent = state.stepChecked ? 'Continue' : 'Check';
       nextBtn.disabled = !state.stepChecked && state.buildChosen.length === 0;
     } else if (step.type === 'speak') {
+      const peek = renderPeekPhrase(step.script, scriptCls, '2.15rem');
       stage.innerHTML = `
         <div class="open-card">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          <div class="display-script ${scriptCls}" style="font-size:2.15rem;" dir="rtl">${esc(step.script)}</div>
+          <p class="step-guide">${peek.interactiveCount > 0 ? 'Tap any underlined word to hear it and see its meaning.' : 'Listen, then speak the phrase aloud.'}</p>
+          ${peek.interactiveCount > 0 ? peek.html : `<div class="display-script ${scriptCls}" style="font-size:2.15rem;" dir="rtl">${esc(step.script)}</div>`}
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           <div class="display-english">${esc(step.english)}</div>
           ${audioButtonsHTML(step.audioKey)}
@@ -484,6 +703,29 @@
   document.getElementById('lesson-stage').addEventListener('click', (e) => {
     const playBtn = e.target.closest('[data-play]');
     if (playBtn) { playAudio(playBtn.dataset.play, Number(playBtn.dataset.rate || 1), playBtn); return; }
+
+    const peekBtn = e.target.closest('[data-peek]');
+    if (peekBtn) {
+      const stage = document.getElementById('lesson-stage');
+      stage.querySelectorAll('.peek-word.active').forEach((b) => b.classList.remove('active'));
+      peekBtn.classList.add('active');
+      const entry = lookupWord(peekBtn.dataset.peek);
+      if (entry) {
+        if (entry.audioKey) playAudio(entry.audioKey, 1.0);
+        const pill = document.getElementById('lesson-peek-pill');
+        if (pill) {
+          pill.innerHTML = `${entry.phonetic ? `<strong>${esc(entry.phonetic)}</strong>` : ''}${entry.phonetic && entry.english ? ' · ' : ''}${esc(entry.english || '')}`;
+          pill.classList.remove('hidden');
+        }
+      }
+      return;
+    }
+
+    if (e.target.closest('#toggle-build-hints') && !state.stepChecked) {
+      state.showBuildHints = !state.showBuildHints;
+      renderLessonStep();
+      return;
+    }
 
     const keyBtn = e.target.closest('[data-key]');
     if (keyBtn && !state.stepChecked) {
@@ -507,13 +749,22 @@
     if (addBtn && !state.stepChecked) {
       const idx = Number(addBtn.dataset.addPool);
       const step = state.activeLesson.steps[state.stepIndex];
-      state.buildChosen.push({ poolIdx: idx, ...step.pool[idx] });
+      const tok = step.pool[idx];
+      const hit = lookupWord(tok.script);
+      if (hit && hit.audioKey) playAudio(hit.audioKey, 1.0);
+      state.buildChosen.push({ poolIdx: idx, ...tok });
       renderLessonStep();
       return;
     }
     const remBtn = e.target.closest('[data-remove-slot]');
     if (remBtn && !state.stepChecked) {
-      state.buildChosen.splice(Number(remBtn.dataset.removeSlot), 1);
+      const slotIdx = Number(remBtn.dataset.removeSlot);
+      const chosen = state.buildChosen[slotIdx];
+      if (chosen) {
+        const hit = lookupWord(chosen.script);
+        if (hit && hit.audioKey) playAudio(hit.audioKey, 1.0);
+      }
+      state.buildChosen.splice(slotIdx, 1);
       renderLessonStep();
     }
   });
@@ -546,6 +797,7 @@
     state.stepChecked = false;
     state.mcqPick = null;
     state.buildChosen = [];
+    state.showBuildHints = false;
     state.typedAnswer = '';
     renderLessonStep();
   });

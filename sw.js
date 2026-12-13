@@ -1,15 +1,16 @@
-const CACHE_NAME = 'shlam-aramaic-v10';
+const CACHE_NAME = 'shlam-aramaic-v11';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=10',
-  './app.js?v=10',
+  './styles.css?v=11',
+  './app.js?v=11',
   './manifest.json',
-  './data/journey_art.js?v=10',
-  './data/lessons.js?v=10',
-  './data/prayers.js?v=10',
-  './data/vocab.js?v=10',
-  './data/script_guide.js?v=10'
+  './data/journey_art.js?v=11',
+  './data/strokes.js?v=11',
+  './data/lessons.js?v=11',
+  './data/prayers.js?v=11',
+  './data/vocab.js?v=11',
+  './data/script_guide.js?v=11'
 ];
 
 self.addEventListener('install', (event) => {
