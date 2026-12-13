@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Noto+Sans+Syriac:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <header id="app-header" class="app-header">
@@ -46,33 +46,71 @@
 
     <!-- PRAY -->
     <section id="tab-pray" class="tab-panel" aria-label="Prayers">
-      <div id="pray-pills" class="seg-tabs"></div>
-      <article id="pray-card" class="pray-article">
+      <!-- Quiet Prayer Book Index -->
+      <div id="pray-index" class="pray-index">
+        <div class="index-section">
+          <div class="index-heading">Scripture &amp; Liturgy</div>
+          <div id="pray-scripture-list" class="index-list"></div>
+        </div>
+        <div class="index-section">
+          <div class="index-head-row">
+            <span class="index-heading">My Prayers</span>
+            <button id="btn-new-prayer" class="link-btn">+ Write a prayer</button>
+          </div>
+          <div id="pray-custom-list" class="index-list"></div>
+        </div>
+      </div>
+
+      <!-- Distraction-Free Prayer Page -->
+      <article id="pray-reader" class="pray-article hidden">
+        <div class="pray-topbar">
+          <button id="pray-back" class="back-btn">← All prayers</button>
+          <div id="pray-play-controls" class="pray-play-controls">
+            <button id="btn-play-all" class="btn-audio btn-audio-sm">Play prayer</button>
+            <button id="btn-play-speed" class="btn-audio btn-audio-sm" title="Toggle playback speed">1×</button>
+          </div>
+        </div>
+
         <header class="pray-head">
           <h1 id="pray-title"></h1>
           <p id="pray-ref" class="meta-line"></p>
         </header>
         <div id="human-audio-wrap" class="human-audio hidden"></div>
         <div id="pray-lines" class="pray-lines"></div>
+        <div id="pray-custom-actions" class="pray-custom-actions hidden">
+          <button id="btn-delete-prayer" class="link-btn">Delete this prayer</button>
+        </div>
         <footer id="pray-source" class="footnote"></footer>
       </article>
     </section>
 
     <!-- REVIEW -->
     <section id="tab-review" class="tab-panel" aria-label="Review">
-      <div class="review-bar">
+      <div class="review-header">
         <div class="seg-tabs">
-          <button class="seg-btn active" data-deck="prayer">Prayer Core</button>
-          <button class="seg-btn" data-deck="all">Full Glossary</button>
+          <button class="seg-btn active" data-deck="learned">Learned</button>
+          <button class="seg-btn" data-deck="prayer">Prayer Core</button>
+          <button class="seg-btn" data-deck="all">Glossary</button>
         </div>
-        <span id="review-stat" class="meta-line"></span>
+        <div class="mode-switch" role="group" aria-label="Review mode">
+          <button class="mode-btn active" data-rmode="read">Read</button>
+          <button class="mode-btn" data-rmode="listen">Listen</button>
+        </div>
       </div>
 
-      <div class="review-stage">
+      <div class="daily-head">
+        <span id="review-daily-label" class="meta-line">Daily 5 · 1 of 5</span>
+        <span id="review-stat" class="meta-line"></span>
+      </div>
+      <div class="thin-bar"><div id="review-bar-fill" class="thin-bar-fill"></div></div>
+
+      <div id="review-active" class="review-stage">
         <div id="flashcard" class="open-card review-card" tabindex="0" role="button">
-          <div id="fc-aramaic" class="display-script script-hebrew" dir="rtl" lang="arc"></div>
+          <div id="fc-front-script" class="display-script script-hebrew" dir="rtl" lang="arc"></div>
+          <div id="fc-audio-slot"></div>
           <p id="fc-hint" class="meta-line">Tap to reveal</p>
           <div id="fc-back" class="fc-back hidden">
+            <div id="fc-reveal-script" class="display-script script-hebrew hidden" style="font-size:2.2rem;" dir="rtl" lang="arc"></div>
             <div id="fc-phonetic" class="display-phonetic"></div>
             <div id="fc-english" class="display-english"></div>
             <div id="fc-source" class="footnote"></div>
@@ -88,12 +126,21 @@
           <button class="btn-rate rate-good" data-quality="3">Good<span>2 days</span></button>
           <button class="btn-rate" data-quality="5">Easy<span>5 days</span></button>
         </div>
+      </div>
 
-        <div class="backup-row">
-          <button id="export-progress" class="link-btn">Export progress</button>
-          <label class="link-btn">Import<input type="file" id="import-progress" accept=".json" hidden></label>
-          <button id="reset-progress" class="link-btn">Reset</button>
+      <div id="review-done" class="review-done hidden">
+        <div class="display-script script-hebrew" dir="rtl">שְׁלָם</div>
+        <h2 class="display-english">Daily review complete</h2>
+        <p class="meta-line">Five words refreshed. Come back tomorrow, or keep going if you have a minute.</p>
+        <div class="action-bar" style="max-width:240px;margin:1.25rem auto 0;">
+          <button id="btn-review-more" class="btn-primary">Practice 5 more</button>
         </div>
+      </div>
+
+      <div class="backup-row">
+        <button id="export-progress" class="link-btn">Export progress</button>
+        <label class="link-btn">Import<input type="file" id="import-progress" accept=".json" hidden></label>
+        <button id="reset-progress" class="link-btn">Reset</button>
       </div>
     </section>
   </main>
@@ -113,6 +160,37 @@
     <div id="lesson-footer" class="lesson-footer">
       <div id="lesson-feedback" class="lesson-feedback hidden"></div>
       <button id="lesson-next-btn" class="btn-primary">Continue</button>
+    </div>
+  </div>
+
+  <!-- PERSONAL PRAYER SHEET -->
+  <div id="my-prayer-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Add personal prayer">
+    <div class="sheet-card sheet-tall" style="max-height:86vh;">
+      <div class="sheet-head">
+        <h2>Write a prayer</h2>
+        <button id="close-my-prayer" class="icon-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="my-prayer-form" class="prayer-form">
+        <label class="form-field">
+          <span>Title</span>
+          <input id="mp-title" type="text" required placeholder="e.g. Morning Prayer for Wisdom">
+        </label>
+        <label class="form-field">
+          <span>Aramaic script (optional)</span>
+          <textarea id="mp-script" rows="2" dir="rtl" lang="arc" placeholder="אֱלָהִי הַב לִי שְׁלָם וְחָכְמְתָא"></textarea>
+        </label>
+        <label class="form-field">
+          <span>Phonetic pronunciation</span>
+          <textarea id="mp-phonetic" rows="2" required placeholder="e-la-HI HAV LI sh-LAM ve-chokh-me-TA"></textarea>
+        </label>
+        <label class="form-field">
+          <span>English meaning</span>
+          <textarea id="mp-english" rows="2" required placeholder="My God, give me peace and wisdom."></textarea>
+        </label>
+        <button type="submit" class="btn-primary">Save to My Prayers</button>
+      </form>
     </div>
   </div>
 
@@ -168,11 +246,11 @@
     </button>
   </nav>
 
-  <script src="data/journey_art.js?v=9"></script>
-  <script src="data/lessons.js?v=9"></script>
-  <script src="data/prayers.js?v=9"></script>
-  <script src="data/vocab.js?v=9"></script>
-  <script src="data/script_guide.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="data/journey_art.js?v=10"></script>
+  <script src="data/lessons.js?v=10"></script>
+  <script src="data/prayers.js?v=10"></script>
+  <script src="data/vocab.js?v=10"></script>
+  <script src="data/script_guide.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

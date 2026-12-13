@@ -7,15 +7,18 @@
   const PROGRESS_KEY = 'shlam_lessons_v2';
   const SRS_KEY = 'shlam_srs_progress_v1';
   const PREFS_KEY = 'shlam_prefs_v2';
+  const MY_PRAYERS_KEY = 'shlam_my_prayers_v1';
 
   const prefs = loadJSON(PREFS_KEY, { phonetics: true, theme: 'light' });
   const completedLessons = new Set(loadJSON(PROGRESS_KEY, []));
   let srs = loadJSON(SRS_KEY, {});
+  let myPrayers = loadJSON(MY_PRAYERS_KEY, []);
 
   const SVG = {
     sun: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
     moon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
     play: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
     chev: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
     check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
     practice: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
@@ -24,9 +27,13 @@
 
   const state = {
     tab: 'learn',
-    openUnitId: null,
-    selectedPrayerId: window.ARAMAIC_PRAYERS[0].id,
-    deck: 'prayer',
+    openPrayerId: null, // null = Prayer Book Index, string = open prayer reader
+    playRate: 1.0,
+    playingFullPrayer: false,
+    deck: 'learned', // 'learned' | 'prayer' | 'all'
+    reviewMode: 'read', // 'read' | 'listen'
+    dailyCount: 0,
+    dailyGoal: 5,
     currentCard: null,
     cardRevealed: false,
     guideTab: 'alphabet',
@@ -99,6 +106,7 @@
 
   // ==================== NAVIGATION ====================
   function setTab(name) {
+    if (typeof stopFullPrayer === 'function') stopFullPrayer();
     state.tab = name;
     document.querySelectorAll('.tab-panel').forEach((p) => {
       p.classList.toggle('active', p.id === 'tab-' + name);
@@ -568,44 +576,89 @@
     } catch { alert('Microphone permission denied.'); }
   }
 
-  // ==================== PRAY TAB ====================
-  function renderPrayer() {
-    const pills = document.getElementById('pray-pills');
-    pills.innerHTML = window.ARAMAIC_PRAYERS.map((p) =>
-      `<button class="seg-btn ${p.id === state.selectedPrayerId ? 'active' : ''}" data-pray-id="${p.id}">${esc(p.title)}</button>`
-    ).join('');
+  // ==================== PRAY TAB (QUIET PRAYER BOOK + MY PRAYERS) ====================
+  function stopFullPrayer() {
+    state.playingFullPrayer = false;
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    document.querySelectorAll('.pray-line.speaking').forEach((el) => el.classList.remove('speaking'));
+    const btn = document.getElementById('btn-play-all');
+    if (btn) {
+      btn.classList.remove('playing');
+      btn.innerHTML = `${SVG.play} Play prayer`;
+    }
+  }
 
-    const prayer = window.ARAMAIC_PRAYERS.find((p) => p.id === state.selectedPrayerId);
-    if (!prayer) return;
+  function renderPrayer() {
+    stopFullPrayer();
+    const indexEl = document.getElementById('pray-index');
+    const readerEl = document.getElementById('pray-reader');
+
+    if (!state.openPrayerId) {
+      indexEl.classList.remove('hidden');
+      readerEl.classList.add('hidden');
+      renderPrayerIndex();
+      return;
+    }
+
+    indexEl.classList.add('hidden');
+    readerEl.classList.remove('hidden');
+
+    const isCustom = state.openPrayerId.startsWith('my_');
+    const prayer = isCustom
+      ? myPrayers.find((p) => p.id === state.openPrayerId)
+      : window.ARAMAIC_PRAYERS.find((p) => p.id === state.openPrayerId);
+
+    if (!prayer) {
+      state.openPrayerId = null;
+      renderPrayer();
+      return;
+    }
 
     document.getElementById('pray-title').textContent = prayer.title;
-    document.getElementById('pray-ref').textContent = `${prayer.reference} · ${prayer.tradition}`;
-    document.getElementById('pray-source').textContent = prayer.source;
+    document.getElementById('pray-ref').textContent = isCustom
+      ? 'Personal prayer · Saved on this device'
+      : `${prayer.reference} · ${prayer.tradition}`;
+    document.getElementById('pray-source').textContent = isCustom ? '' : prayer.source;
 
-    // Real human public-domain recitation for The Lord's Prayer (Abun d-bashmayo)
+    document.getElementById('pray-play-controls').classList.toggle('hidden', isCustom);
+    document.getElementById('pray-custom-actions').classList.toggle('hidden', !isCustom);
+    document.getElementById('btn-play-speed').textContent = state.playRate === 1 ? '1×' : '0.75×';
+
     const humanWrap = document.getElementById('human-audio-wrap');
-    if (prayer.id === 'matt-6-9-13') {
+    if (!isCustom && prayer.id === 'matt-6-9-13') {
       humanWrap.classList.remove('hidden');
       humanWrap.innerHTML = `
-        <div class="meta-line">Human recitation · Western Syriac Rite (Public Domain, Wikimedia Commons)</div>
+        <div class="meta-line">Human recitation · Western Syriac Rite (Public Domain)</div>
         <audio controls preload="none" src="audio/human_abun_dbashmayo.mp3"></audio>`;
     } else {
       humanWrap.classList.add('hidden');
       humanWrap.innerHTML = '';
     }
 
-    const scriptCls = prayer.scriptType === 'syriac' ? 'script-syriac' : 'script-hebrew';
     const linesEl = document.getElementById('pray-lines');
     linesEl.innerHTML = '';
 
+    if (isCustom) {
+      const div = document.createElement('div');
+      div.className = 'pray-line';
+      div.innerHTML = `
+        ${prayer.script ? `<div class="display-script script-hebrew" style="font-size:2rem;margin-bottom:0.65rem;" dir="rtl" lang="arc">${esc(prayer.script)}</div>` : ''}
+        ${prefs.phonetics ? `<div class="pray-phonetic" style="font-size:1rem;">${esc(prayer.phonetic)}</div>` : ''}
+        <div class="pray-english" style="margin-top:0.45rem;">${esc(prayer.english)}</div>`;
+      linesEl.appendChild(div);
+      return;
+    }
+
+    const scriptCls = prayer.scriptType === 'syriac' ? 'script-syriac' : 'script-hebrew';
     prayer.lines.forEach((line, idx) => {
       const audioKey = `${prayer.id}_${idx}`;
       const div = document.createElement('div');
       div.className = 'pray-line';
+      div.dataset.lineIdx = String(idx);
       div.innerHTML = `
         <div class="pray-line-top">
           <span class="meta-line">${esc(line.ref)}</span>
-          ${audioButtonsHTML(audioKey, true)}
+          <button class="line-play-mini" data-play="${audioKey}" aria-label="Play ${esc(line.ref)}">${SVG.play} Listen</button>
         </div>
         <div class="word-flow"></div>
         ${prefs.phonetics ? `<div class="pray-phonetic">${esc(line.phonetic)}</div>` : ''}
@@ -623,16 +676,147 @@
     });
   }
 
-  document.getElementById('pray-pills').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-pray-id]');
-    if (!btn) return;
-    state.selectedPrayerId = btn.dataset.prayId;
+  function renderPrayerIndex() {
+    const scList = document.getElementById('pray-scripture-list');
+    scList.innerHTML = '';
+    window.ARAMAIC_PRAYERS.forEach((p) => {
+      const incipit = p.lines[0]?.words.slice(0, 2).map((w) => w.script).join(' ') || '';
+      const cls = p.scriptType === 'syriac' ? 'script-syriac' : 'script-hebrew';
+      const btn = document.createElement('button');
+      btn.className = 'index-row';
+      btn.innerHTML = `
+        <div>
+          <span class="index-row-title">${esc(p.title)}</span>
+          <span class="index-row-ref">${esc(p.reference)} · ${esc(p.tradition)}</span>
+        </div>
+        <span class="index-row-incipit ${cls}" dir="rtl">${esc(incipit)}</span>`;
+      btn.addEventListener('click', () => {
+        state.openPrayerId = p.id;
+        renderPrayer();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      scList.appendChild(btn);
+    });
+
+    const myList = document.getElementById('pray-custom-list');
+    myList.innerHTML = '';
+    if (myPrayers.length === 0) {
+      myList.innerHTML = `<div class="index-empty">Save your own Aramaic prayers here — including ones you compose with NotebookLM.</div>`;
+    } else {
+      myPrayers.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.className = 'index-row';
+        btn.innerHTML = `
+          <div>
+            <span class="index-row-title">${esc(p.title)}</span>
+            <span class="index-row-ref">${esc(p.english.slice(0, 60))}${p.english.length > 60 ? '…' : ''}</span>
+          </div>`;
+        btn.addEventListener('click', () => {
+          state.openPrayerId = p.id;
+          renderPrayer();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        myList.appendChild(btn);
+      });
+    }
+  }
+
+  function playFullPrayerSequence() {
+    const prayer = window.ARAMAIC_PRAYERS.find((p) => p.id === state.openPrayerId);
+    if (!prayer) return;
+
+    if (state.playingFullPrayer) {
+      stopFullPrayer();
+      return;
+    }
+
+    state.playingFullPrayer = true;
+    const btn = document.getElementById('btn-play-all');
+    btn.classList.add('playing');
+    btn.innerHTML = `${SVG.stop} Stop`;
+
+    let idx = 0;
+    function playNext() {
+      if (!state.playingFullPrayer || idx >= prayer.lines.length) {
+        stopFullPrayer();
+        return;
+      }
+      document.querySelectorAll('.pray-line.speaking').forEach((el) => el.classList.remove('speaking'));
+      const lineEl = document.querySelector(`.pray-line[data-line-idx="${idx}"]`);
+      if (lineEl) {
+        lineEl.classList.add('speaking');
+        lineEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      const audio = new Audio(`audio/${prayer.id}_${idx}.mp3`);
+      audio.playbackRate = state.playRate;
+      currentAudio = audio;
+      audio.onended = () => {
+        idx += 1;
+        if (state.playingFullPrayer) setTimeout(playNext, 350);
+      };
+      audio.onerror = () => {
+        idx += 1;
+        if (state.playingFullPrayer) playNext();
+      };
+      audio.play().catch(() => stopFullPrayer());
+    }
+    playNext();
+  }
+
+  document.getElementById('pray-back').addEventListener('click', () => {
+    stopFullPrayer();
+    state.openPrayerId = null;
     renderPrayer();
+  });
+
+  document.getElementById('btn-play-all').addEventListener('click', playFullPrayerSequence);
+
+  document.getElementById('btn-play-speed').addEventListener('click', () => {
+    state.playRate = state.playRate === 1 ? 0.75 : 1;
+    document.getElementById('btn-play-speed').textContent = state.playRate === 1 ? '1×' : '0.75×';
+    if (currentAudio) currentAudio.playbackRate = state.playRate;
   });
 
   document.getElementById('pray-lines').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-play]');
-    if (btn) playAudio(btn.dataset.play, Number(btn.dataset.rate || 1), btn);
+    if (!btn) return;
+    stopFullPrayer();
+    playAudio(btn.dataset.play, state.playRate, btn);
+  });
+
+  // Personal Prayer modal
+  document.getElementById('btn-new-prayer').addEventListener('click', () => {
+    document.getElementById('my-prayer-modal').classList.remove('hidden');
+  });
+  document.getElementById('close-my-prayer').addEventListener('click', () => {
+    document.getElementById('my-prayer-modal').classList.add('hidden');
+  });
+  document.getElementById('my-prayer-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'my-prayer-modal') e.target.classList.add('hidden');
+  });
+  document.getElementById('my-prayer-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const entry = {
+      id: 'my_' + Date.now(),
+      title: document.getElementById('mp-title').value.trim(),
+      script: document.getElementById('mp-script').value.trim(),
+      phonetic: document.getElementById('mp-phonetic').value.trim(),
+      english: document.getElementById('mp-english').value.trim(),
+    };
+    myPrayers.unshift(entry);
+    saveJSON(MY_PRAYERS_KEY, myPrayers);
+    e.target.reset();
+    document.getElementById('my-prayer-modal').classList.add('hidden');
+    state.openPrayerId = entry.id;
+    renderPrayer();
+  });
+
+  document.getElementById('btn-delete-prayer').addEventListener('click', () => {
+    if (!confirm('Delete this personal prayer?')) return;
+    myPrayers = myPrayers.filter((p) => p.id !== state.openPrayerId);
+    saveJSON(MY_PRAYERS_KEY, myPrayers);
+    state.openPrayerId = null;
+    renderPrayer();
   });
 
   function openWordSheet(word, scriptCls) {
@@ -649,26 +833,112 @@
   document.getElementById('close-word-sheet').addEventListener('click', () => document.getElementById('word-sheet').classList.add('hidden'));
   document.getElementById('word-sheet').addEventListener('click', (e) => { if (e.target.id === 'word-sheet') e.target.classList.add('hidden'); });
 
-  // ==================== REVIEW TAB ====================
+  // ==================== REVIEW TAB (LEARNED SO FAR + DAILY 5 + LISTEN MODE) ====================
+  function getLearnedDeck() {
+    // Collect all unique intro words from completed lessons (or Unit 1 starters if none completed yet)
+    const seen = new Set();
+    const cards = [];
+    const targetLessons = [];
+
+    window.ARAMAIC_UNITS.forEach((u) => {
+      u.lessons.forEach((l) => {
+        if (completedLessons.has(l.id)) targetLessons.push(l);
+      });
+    });
+
+    // If user hasn't finished any word-introducing lessons yet, seed with Unit 1 Lesson 1 & 2
+    const hasIntros = targetLessons.some((l) => l.steps.some((s) => s.type === 'intro'));
+    const sourceLessons = hasIntros
+      ? targetLessons
+      : window.ARAMAIC_UNITS[1].lessons;
+
+    sourceLessons.forEach((l) => {
+      l.steps.forEach((s) => {
+        if (s.type === 'intro' && !seen.has(s.script)) {
+          seen.add(s.script);
+          cards.push({
+            id: 'lrn_' + (s.audioKey || s.script),
+            aramaic: s.script,
+            scriptType: s.scriptType || 'hebrew',
+            phonetic: s.phonetic,
+            english: s.english,
+            audioKey: s.audioKey,
+            source: s.note || l.title
+          });
+        }
+      });
+    });
+    return cards;
+  }
+
   function getDeck() {
-    return state.deck === 'prayer'
-      ? window.ARAMAIC_VOCAB.filter((w) => w.deck === 'prayer')
-      : window.ARAMAIC_VOCAB;
+    if (state.deck === 'learned') return getLearnedDeck();
+    if (state.deck === 'prayer') return window.ARAMAIC_VOCAB.filter((w) => w.deck === 'prayer');
+    return window.ARAMAIC_VOCAB;
   }
 
   function renderFlashcard() {
-    const deck = getDeck();
+    const activeWrap = document.getElementById('review-active');
+    const doneWrap = document.getElementById('review-done');
+
+    const pct = Math.min(100, Math.round((state.dailyCount / state.dailyGoal) * 100));
+    document.getElementById('review-bar-fill').style.width = `${pct}%`;
+
+    if (state.dailyCount >= state.dailyGoal) {
+      document.getElementById('review-daily-label').textContent = `Daily ${state.dailyGoal} · Complete`;
+      activeWrap.classList.add('hidden');
+      doneWrap.classList.remove('hidden');
+      return;
+    }
+
+    activeWrap.classList.remove('hidden');
+    doneWrap.classList.add('hidden');
+    document.getElementById('review-daily-label').textContent =
+      `Daily ${state.dailyGoal} · ${state.dailyCount + 1} of ${state.dailyGoal}`;
+
+    let deck = getDeck();
+    // In Listen mode, prefer cards that have audio
+    if (state.reviewMode === 'listen') {
+      const withAudio = deck.filter((c) => c.audioKey);
+      if (withAudio.length > 0) deck = withAudio;
+    }
+
     const now = Date.now();
     const due = deck.filter((c) => !srs[c.id] || srs[c.id].nextDue <= now);
     const mastered = deck.filter((c) => srs[c.id] && srs[c.id].interval >= 4).length;
-    document.getElementById('review-stat').textContent = `${due.length} due · ${mastered} mastered`;
+    document.getElementById('review-stat').textContent = `${mastered}/${deck.length} mastered`;
 
     due.sort((a, b) => (srs[a.id]?.nextDue || 0) - (srs[b.id]?.nextDue || 0));
-    state.currentCard = due[0] || deck[Math.floor(Math.random() * deck.length)];
+    // Avoid showing the exact same card twice in a row if deck has >1 card
+    const pool = due.length > 0 ? due : deck;
+    const filtered = pool.length > 1 && state.currentCard
+      ? pool.filter((c) => c.id !== state.currentCard.id)
+      : pool;
+    state.currentCard = filtered[0] || pool[0];
     state.cardRevealed = false;
-    const c = state.currentCard;
 
-    document.getElementById('fc-aramaic').textContent = c.aramaic;
+    const c = state.currentCard;
+    const scriptCls = c.scriptType === 'syriac' ? 'script-syriac' : 'script-hebrew';
+    const frontEl = document.getElementById('fc-front-script');
+    const revealScriptEl = document.getElementById('fc-reveal-script');
+    const audioSlot = document.getElementById('fc-audio-slot');
+
+    frontEl.className = 'display-script ' + scriptCls;
+    revealScriptEl.className = 'display-script ' + scriptCls;
+    revealScriptEl.textContent = c.aramaic;
+
+    if (state.reviewMode === 'listen' && c.audioKey) {
+      frontEl.classList.add('hidden');
+      revealScriptEl.classList.remove('hidden');
+      document.getElementById('fc-hint').textContent = 'Listen, recall the meaning, then tap to reveal';
+    } else {
+      frontEl.classList.remove('hidden');
+      frontEl.textContent = c.aramaic;
+      revealScriptEl.classList.add('hidden');
+      document.getElementById('fc-hint').textContent = 'Tap to reveal';
+    }
+
+    audioSlot.innerHTML = c.audioKey ? audioButtonsHTML(c.audioKey) : '';
     document.getElementById('fc-phonetic').textContent = c.phonetic;
     document.getElementById('fc-english').textContent = c.english;
     document.getElementById('fc-source').textContent = c.source;
@@ -676,6 +946,10 @@
     document.getElementById('fc-hint').classList.remove('hidden');
     document.getElementById('fc-reveal-wrap').classList.remove('hidden');
     document.getElementById('fc-rate-wrap').classList.add('hidden');
+
+    if (state.reviewMode === 'listen' && c.audioKey && state.tab === 'review') {
+      playAudio(c.audioKey, 1.0);
+    }
   }
 
   function revealCard() {
@@ -687,7 +961,15 @@
     document.getElementById('fc-rate-wrap').classList.remove('hidden');
   }
 
-  document.getElementById('flashcard').addEventListener('click', revealCard);
+  document.getElementById('flashcard').addEventListener('click', (e) => {
+    const playBtn = e.target.closest('[data-play]');
+    if (playBtn) {
+      e.stopPropagation();
+      playAudio(playBtn.dataset.play, Number(playBtn.dataset.rate || 1), playBtn);
+      return;
+    }
+    revealCard();
+  });
   document.getElementById('fc-reveal-btn').addEventListener('click', revealCard);
 
   document.querySelectorAll('#tab-review .seg-btn').forEach((p) => {
@@ -695,6 +977,15 @@
       document.querySelectorAll('#tab-review .seg-btn').forEach((x) => x.classList.remove('active'));
       p.classList.add('active');
       state.deck = p.dataset.deck;
+      renderFlashcard();
+    });
+  });
+
+  document.querySelectorAll('[data-rmode]').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-rmode]').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      state.reviewMode = b.dataset.rmode;
       renderFlashcard();
     });
   });
@@ -708,12 +999,18 @@
       const interval = q === 1 ? 0 : q === 3 ? (prev.interval ? Math.round(prev.interval * 1.8) : 2) : (prev.interval ? Math.round(prev.interval * 2.5) : 5);
       srs[id] = { interval, nextDue: q === 1 ? Date.now() + 60000 : Date.now() + interval * DAY };
       saveJSON(SRS_KEY, srs);
+      state.dailyCount += 1;
       renderFlashcard();
     });
   });
 
+  document.getElementById('btn-review-more').addEventListener('click', () => {
+    state.dailyCount = 0;
+    renderFlashcard();
+  });
+
   document.getElementById('export-progress').addEventListener('click', () => {
-    const payload = { lessons: Array.from(completedLessons), srs };
+    const payload = { lessons: Array.from(completedLessons), srs, myPrayers };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = 'shlam-progress.json'; a.click();
     URL.revokeObjectURL(url);
@@ -727,7 +1024,8 @@
         const d = JSON.parse(r.result);
         if (Array.isArray(d.lessons)) { completedLessons.clear(); d.lessons.forEach((id) => completedLessons.add(id)); saveJSON(PROGRESS_KEY, Array.from(completedLessons)); }
         if (d.srs) { srs = d.srs; saveJSON(SRS_KEY, srs); }
-        renderLearnPath(); renderFlashcard();
+        if (Array.isArray(d.myPrayers)) { myPrayers = d.myPrayers; saveJSON(MY_PRAYERS_KEY, myPrayers); }
+        renderLearnPath(); renderFlashcard(); renderPrayer();
       } catch { alert('Invalid progress file.'); }
     };
     r.readAsText(f);
@@ -735,7 +1033,7 @@
 
   document.getElementById('reset-progress').addEventListener('click', () => {
     if (confirm('Reset lesson and flashcard progress on this device?')) {
-      completedLessons.clear(); srs = {};
+      completedLessons.clear(); srs = {}; state.dailyCount = 0;
       saveJSON(PROGRESS_KEY, []); saveJSON(SRS_KEY, {});
       renderLearnPath(); renderFlashcard();
     }

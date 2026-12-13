@@ -6,7 +6,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "shma-YA",
     "english": "heaven, the heavens",
     "deck": "prayer",
-    "source": "Masoretic Daniel 4:31 / 6:28 & Bible_Aramaic_vpod.pdf"
+    "source": "Masoretic Daniel 4:31 / 6:28 & Bible_Aramaic_vpod.pdf",
+    "audioKey": "vc_ba_p01"
   },
   {
     "id": "ba_p02",
@@ -14,7 +15,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "ar-A",
     "english": "earth, the land",
     "deck": "prayer",
-    "source": "Masoretic Daniel 4:32 / 6:28 & Bible_Aramaic_vpod.pdf p. 9"
+    "source": "Masoretic Daniel 4:32 / 6:28 & Bible_Aramaic_vpod.pdf p. 9",
+    "audioKey": "vc_ba_p02"
   },
   {
     "id": "ba_p03",
@@ -22,7 +24,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "shlam",
     "english": "peace, well-being",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf p. 9 (Canaanite shift)"
+    "source": "Bible_Aramaic_vpod.pdf p. 9 (Canaanite shift)",
+    "audioKey": "vc_ba_p03"
   },
   {
     "id": "ba_p04",
@@ -30,7 +33,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "ge-vur-TA",
     "english": "might, power",
     "deck": "prayer",
-    "source": "Masoretic Daniel 2:20, 2:23"
+    "source": "Masoretic Daniel 2:20, 2:23",
+    "audioKey": "vc_ba_p04"
   },
   {
     "id": "ba_p05",
@@ -38,7 +42,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "mal-khu-TA",
     "english": "kingdom, reign",
     "deck": "prayer",
-    "source": "Masoretic Daniel 4:31 / 6:27 & Bible_Aramaic_vpod.pdf p. 49"
+    "source": "Masoretic Daniel 4:31 / 6:27 & Bible_Aramaic_vpod.pdf p. 49",
+    "audioKey": "vc_ba_p05"
   },
   {
     "id": "ba_p06",
@@ -46,7 +51,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "ne-ho-RA",
     "english": "light, the light",
     "deck": "prayer",
-    "source": "Masoretic Daniel 2:22 (Qere)"
+    "source": "Masoretic Daniel 2:22 (Qere)",
+    "audioKey": "vc_ba_p06"
   },
   {
     "id": "ba_p07",
@@ -54,7 +60,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "shum / shmeh",
     "english": "name / His name",
     "deck": "prayer",
-    "source": "Masoretic Daniel 2:20"
+    "source": "Masoretic Daniel 2:20",
+    "audioKey": "vc_ba_p07"
   },
   {
     "id": "ba_p08",
@@ -62,7 +69,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "RU-ach",
     "english": "spirit, wind",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf p. 8 (Furtive Pathach)"
+    "source": "Bible_Aramaic_vpod.pdf p. 8 (Furtive Pathach)",
+    "audioKey": "vc_ba_p08"
   },
   {
     "id": "ba_p09",
@@ -70,7 +78,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "me-va-RAKH",
     "english": "blessed (passive participle)",
     "deck": "prayer",
-    "source": "Masoretic Daniel 2:20"
+    "source": "Masoretic Daniel 2:20",
+    "audioKey": "vc_ba_p09"
   },
   {
     "id": "ba_p10",
@@ -78,7 +87,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "me-ho-DE u-me-shab-BACH",
     "english": "giving thanks and praising",
     "deck": "prayer",
-    "source": "Masoretic Daniel 2:23"
+    "source": "Masoretic Daniel 2:23",
+    "audioKey": "vc_ba_p10"
   },
   {
     "id": "ba_001",
@@ -86,7 +96,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "av",
     "english": "father",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_001"
   },
   {
     "id": "ba_002",
@@ -158,7 +169,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "elah",
     "english": "God, god",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_010"
   },
   {
     "id": "ba_011",
@@ -166,7 +178,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "elahin",
     "english": "gods, God",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_011"
   },
   {
     "id": "ba_012",
@@ -190,7 +203,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "'-m-r (root)",
     "english": "to say, speak",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_014"
   },
   {
     "id": "ba_015",
@@ -262,7 +276,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "bayit",
     "english": "house, temple",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_023"
   },
   {
     "id": "ba_024",
@@ -286,7 +301,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "b",
     "english": "to seek, request",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_026"
   },
   {
     "id": "ba_027",
@@ -294,7 +310,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "brch",
     "english": "to bless, praise",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_027"
   },
   {
     "id": "ba_028",
@@ -342,7 +359,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "g-l-h (root)",
     "english": "to reveal",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_033"
   },
   {
     "id": "ba_034",
@@ -366,7 +384,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "din",
     "english": "judgment, justice",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_036"
   },
   {
     "id": "ba_037",
@@ -398,7 +417,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "h-v-h (root)",
     "english": "to be, exist",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_040"
   },
   {
     "id": "ba_041",
@@ -446,7 +466,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "zeman",
     "english": "time, turn",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_046"
   },
   {
     "id": "ba_047",
@@ -494,7 +515,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "chay",
     "english": "living (adj)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_052"
   },
   {
     "id": "ba_053",
@@ -502,7 +524,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "ch-y-h (root)",
     "english": "to live",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_053"
   },
   {
     "id": "ba_054",
@@ -518,7 +541,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "chayil",
     "english": "strength, army",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_055"
   },
   {
     "id": "ba_056",
@@ -534,7 +558,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "chakim",
     "english": "wise, wise man",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_057"
   },
   {
     "id": "ba_058",
@@ -542,7 +567,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "chachema",
     "english": "wisdom",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_058"
   },
   {
     "id": "ba_059",
@@ -590,7 +616,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "tav",
     "english": "good (adj)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_064"
   },
   {
     "id": "ba_065",
@@ -614,7 +641,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "y-h-b (root)",
     "english": "to give",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_067"
   },
   {
     "id": "ba_068",
@@ -622,7 +650,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "yad",
     "english": "hand, power",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_068"
   },
   {
     "id": "ba_069",
@@ -630,7 +659,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "y-d-' (root)",
     "english": "to know",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_069"
   },
   {
     "id": "ba_070",
@@ -638,7 +668,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "yom",
     "english": "day",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_070"
   },
   {
     "id": "ba_071",
@@ -678,7 +709,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "yeqar",
     "english": "honor",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_075"
   },
   {
     "id": "ba_076",
@@ -718,7 +750,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "kol",
     "english": "all, every, whole",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_080"
   },
   {
     "id": "ba_081",
@@ -758,7 +791,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "lev / levav",
     "english": "heart",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_085"
   },
   {
     "id": "ba_086",
@@ -830,7 +864,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "mila",
     "english": "word, matter",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_094"
   },
   {
     "id": "ba_095",
@@ -838,7 +873,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "melech",
     "english": "king",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_095"
   },
   {
     "id": "ba_096",
@@ -854,7 +890,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "mare",
     "english": "lord",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_097"
   },
   {
     "id": "ba_098",
@@ -934,7 +971,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "s-g-d (root)",
     "english": "to bow down, pay homage",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_107"
   },
   {
     "id": "ba_108",
@@ -974,7 +1012,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "'-b-d (root)",
     "english": "to do, make",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_112"
   },
   {
     "id": "ba_113",
@@ -982,7 +1021,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "aved",
     "english": "servant, slave",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_113"
   },
   {
     "id": "ba_114",
@@ -1014,7 +1054,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "idan",
     "english": "time, moment",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_117"
   },
   {
     "id": "ba_118",
@@ -1038,7 +1079,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "lay",
     "english": "Most High (adj)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_120"
   },
   {
     "id": "ba_121",
@@ -1046,7 +1088,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "elyon",
     "english": "Most High (adj)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_121"
   },
   {
     "id": "ba_122",
@@ -1062,7 +1105,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "alam",
     "english": "eternity, forever",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_123"
   },
   {
     "id": "ba_124",
@@ -1086,7 +1130,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "amiq",
     "english": "deep (adj)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_126"
   },
   {
     "id": "ba_127",
@@ -1094,7 +1139,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "'-n-h (root)",
     "english": "to answer",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_127"
   },
   {
     "id": "ba_128",
@@ -1150,7 +1196,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "plch",
     "english": "to serve",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_134"
   },
   {
     "id": "ba_135",
@@ -1206,7 +1253,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "qadish",
     "english": "holy (adj)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_141"
   },
   {
     "id": "ba_142",
@@ -1214,7 +1262,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "qodam",
     "english": "before (prep)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_142"
   },
   {
     "id": "ba_143",
@@ -1222,7 +1271,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "q-v-m (root)",
     "english": "to rise, stand",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_143"
   },
   {
     "id": "ba_144",
@@ -1230,7 +1280,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "qayam",
     "english": "enduring (adj)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_144"
   },
   {
     "id": "ba_145",
@@ -1238,7 +1289,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "q-r-' (root)",
     "english": "to call",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_145"
   },
   {
     "id": "ba_146",
@@ -1254,7 +1306,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "rav",
     "english": "great (adj)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_147"
   },
   {
     "id": "ba_148",
@@ -1270,7 +1323,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "revu",
     "english": "greatness",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_149"
   },
   {
     "id": "ba_150",
@@ -1294,7 +1348,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "raz",
     "english": "secret, mystery",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_152"
   },
   {
     "id": "ba_153",
@@ -1342,7 +1397,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "slit",
     "english": "mighty (adj)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_158"
   },
   {
     "id": "ba_159",
@@ -1374,7 +1430,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "shaletan",
     "english": "dominion, powers",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_162"
   },
   {
     "id": "ba_163",
@@ -1406,7 +1463,8 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "shm",
     "english": "to hear, obey",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_166"
   },
   {
     "id": "ba_167",
@@ -1470,6 +1528,7 @@ window.ARAMAIC_VOCAB = [
     "phonetic": "taqif",
     "english": "strong (adj)",
     "deck": "prayer",
-    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58"
+    "source": "Bible_Aramaic_vpod.pdf (John Pappas), Glossary pp. 54–58",
+    "audioKey": "vc_ba_174"
   }
 ];

@@ -609,15 +609,94 @@ h1, h2, h3 {
   border-bottom-color: var(--sage);
 }
 
-/* Pray Article */
-.pray-head { margin-bottom: 1.15rem; }
-.pray-head h1 { font-size: 1.55rem; margin-bottom: 0.2rem; }
+/* Pray Book Index & Reader */
+.pray-index {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.index-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.index-heading {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--sage);
+  letter-spacing: 0.03em;
+  margin-bottom: 0.5rem;
+}
+
+.index-head-row .index-heading { margin-bottom: 0; }
+
+.index-list {
+  border-top: 1px solid var(--border);
+}
+
+.index-row {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 0.95rem 0.25rem;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.index-row:hover { background: var(--sage-tint); border-radius: 6px; }
+.index-row-title { font-family: var(--font-serif); font-size: 1.12rem; font-weight: 500; display: block; }
+.index-row-ref { font-size: 0.78rem; color: var(--ink-soft); }
+.index-row-incipit { font-size: 1.35rem; color: var(--sage); flex-shrink: 0; }
+.index-empty { padding: 1.15rem 0.25rem; font-size: 0.84rem; color: var(--ink-soft); border-bottom: 1px solid var(--border); }
+
+.pray-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.back-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 0.25rem 0;
+  cursor: pointer;
+}
+
+.back-btn:hover { color: var(--sage); }
+
+.pray-play-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pray-head { text-align: center; margin-bottom: 1.25rem; }
+.pray-head h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
 
 .human-audio {
   padding: 0.85rem 0;
   margin-bottom: 1rem;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
+  text-align: center;
 }
 
 .human-audio audio {
@@ -632,23 +711,49 @@ h1, h2, h3 {
 }
 
 .pray-line {
-  padding: 1.1rem 0;
+  padding: 1.2rem 0.75rem;
   border-bottom: 1px solid var(--border);
+  text-align: center;
+  border-left: 2.5px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pray-line.speaking {
+  background: var(--sage-tint);
+  border-left-color: var(--sage);
+  border-radius: 0 8px 8px 0;
 }
 
 .pray-line-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.5rem;
 }
+
+.line-play-mini {
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  font-family: var(--font-sans);
+}
+
+.line-play-mini:hover { color: var(--sage); background: var(--sage-tint); }
 
 .word-flow {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   direction: rtl;
-  gap: 0.25rem 0.4rem;
-  margin-bottom: 0.5rem;
+  gap: 0.2rem 0.4rem;
+  margin-bottom: 0.55rem;
 }
 
 .word-tap {
@@ -658,25 +763,93 @@ h1, h2, h3 {
   padding: 0.1rem 0.3rem;
   color: var(--ink);
   cursor: pointer;
-  font-size: 1.75rem;
+  font-size: 1.85rem;
   line-height: 1.45;
 }
 
 .word-tap:hover, .word-tap:focus { background: var(--sage-tint); }
-.pray-phonetic { font-size: 0.88rem; color: var(--sage); margin-bottom: 0.2rem; }
-.pray-english { font-family: var(--font-serif); font-size: 1.05rem; }
+.pray-phonetic { font-size: 0.9rem; color: var(--sage); margin-bottom: 0.25rem; }
+.pray-english { font-family: var(--font-serif); font-size: 1.08rem; }
+.pray-custom-actions { margin-top: 1.25rem; text-align: center; }
 
-/* Review */
-.review-bar {
+/* Personal Prayer Form */
+.prayer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  overflow-y: auto;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.form-field input, .form-field textarea {
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.form-field textarea[dir="rtl"] {
+  font-family: var(--font-hebrew);
+  font-size: 1.45rem;
+}
+
+.form-field input:focus, .form-field textarea:focus { border-color: var(--sage); }
+
+/* Review (Daily 5 + Read/Listen Mode) */
+.review-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  margin-bottom: 0.85rem;
 }
 
-.review-bar .seg-tabs { margin-bottom: 0; border-bottom: none; }
-.review-stage { margin-top: 1.25rem; }
-.review-card { min-height: 220px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 2rem 0; }
+.review-header .seg-tabs { margin-bottom: 0; border-bottom: none; }
+
+.mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  background: var(--white);
+  flex-shrink: 0;
+}
+
+.mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.24rem 0.55rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mode-btn.active { background: var(--sage); color: #fdfcf8; }
+
+.daily-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+
+.review-stage { margin-top: 1.15rem; }
+.review-card { min-height: 230px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1.85rem 0; }
+.review-done { text-align: center; padding: 2.5rem 0.5rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 1.15rem; }
 .fc-back { margin-top: 1rem; }
 .action-bar { margin-top: 1.15rem; }
 
