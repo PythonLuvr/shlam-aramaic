@@ -336,13 +336,28 @@
       });
     });
 
-    // 5. Individual alphabet letters (with stroke audio when available)
+    // 5. All 22 individual alphabet letters + final forms with spoken audio
+    const letterAudioMap = {
+      'א': 'ltr_alef', 'ב': 'ltr_bet', 'ג': 'ltr_gimel', 'ד': 'ltr_dalet',
+      'ה': 'ltr_he', 'ו': 'ltr_vav', 'ז': 'ltr_zayin', 'ח': 'ltr_chet',
+      'ט': 'ltr_tet', 'י': 'ltr_yod', 'כ': 'ltr_kaf', 'ך': 'ltr_kaf',
+      'ל': 'ltr_lamed', 'מ': 'ltr_mem', 'ם': 'ltr_mem', 'נ': 'ltr_nun',
+      'ן': 'ltr_nun', 'ס': 'ltr_samekh', 'ע': 'ltr_ayin', 'פ': 'ltr_pe',
+      'ף': 'ltr_pe', 'צ': 'ltr_tsadi', 'ץ': 'ltr_tsadi', 'ק': 'ltr_qof',
+      'ר': 'ltr_resh', 'ש': 'ltr_shin', 'ת': 'ltr_tav'
+    };
     ((window.ARAMAIC_SCRIPT_GUIDE && window.ARAMAIC_SCRIPT_GUIDE.alphabet) || []).forEach((a) => {
-      const st = window.ARAMAIC_STROKES && window.ARAMAIC_STROKES[a.letter];
-      register(a.letter, { phonetic: a.name, english: a.sound, audioKey: st ? st.audioKey : '' });
+      const variants = String(a.letter || '').split('/').map((s) => s.trim()).filter(Boolean);
+      if (a.final) variants.push(a.final.trim());
+      variants.forEach((v) => {
+        const bare = stripVowels(v);
+        const audioKey = letterAudioMap[bare] || '';
+        register(v, { phonetic: a.name, english: a.sound, audioKey });
+        if (bare && bare !== v) register(bare, { phonetic: a.name, english: a.sound, audioKey });
+      });
     });
 
-    return { exact, stripped };
+    return { exact, stripped, letterAudioMap };
   })();
 
   function lookupWord(raw) {
@@ -595,7 +610,7 @@
       stage.innerHTML = `
         <div class="open-card">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          <p class="step-guide">Tap the letters below or type with a Hebrew keyboard — vowels fill in automatically.</p>
+          <p class="step-guide">Tap each letter to hear it and spell the word — vowels fill in automatically.</p>
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
           <input id="type-input" class="type-input" dir="rtl" lang="arc" autocomplete="off" spellcheck="false"
@@ -605,7 +620,13 @@
       const inp = document.getElementById('type-input');
       if (inp) {
         inp.addEventListener('input', () => {
+          const prevLen = state.typedAnswer.length;
           state.typedAnswer = inp.value;
+          if (state.typedAnswer.length > prevLen) {
+            const lastChar = stripVowels(state.typedAnswer.slice(-1));
+            const lk = WORD_LEXICON.letterAudioMap[lastChar];
+            if (lk) playAudio(lk, 1.0);
+          }
           nextBtn.disabled = !state.stepChecked && state.typedAnswer.trim().length === 0;
         });
       }
@@ -729,7 +750,10 @@
 
     const keyBtn = e.target.closest('[data-key]');
     if (keyBtn && !state.stepChecked) {
-      state.typedAnswer += keyBtn.dataset.key;
+      const ch = keyBtn.dataset.key;
+      const lk = WORD_LEXICON.letterAudioMap[stripVowels(ch)];
+      if (lk) playAudio(lk, 1.0);
+      state.typedAnswer += ch;
       const inp = document.getElementById('type-input');
       if (inp) inp.value = state.typedAnswer;
       document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
