@@ -1468,23 +1468,23 @@ window.ARAMAIC_UNITS = [
         id: 'u7-l2',
         kind: 'new',
         title: "Lord's Prayer · Opening (Matt 6:9–10)",
-        subtitle: 'Classical Syriac Peshitta — Abun d-bashmayo',
+        subtitle: 'Aramaic Peshitta in square script — Abun d-bashmayo',
         steps: [
           {
             type: 'rule',
-            title: 'Biblical Aramaic → Classical Syriac',
-            body: 'The Peshitta uses Syriac script, but you already know almost every root: ܐܒܘܢ (Our Father), ܫܡܝܐ (heaven), ܡܠܟܘܬܟ (Your kingdom), ܐܪܥܐ (earth).',
-            exampleScript: 'ܐܒܘܢ ܕܒܫܡܝܐ',
+            title: 'Biblical Aramaic → The Lord’s Prayer',
+            body: 'The Peshitta Lord’s Prayer uses the exact same 22-letter alphabet and almost every root you already know: אֲבוּן (Our Father), שְׁמַיָּא (heaven), מַלְכוּתָךְ (Your kingdom), אַרְעָא (earth).',
+            exampleScript: 'אֲבוּן דְּבַשְׁמַיָּא',
             examplePhonetic: 'a-VUN d-vash-may-YA (Our Father in heaven)',
             source: 'Peshitta.org & Dukhrana.com (Matthew 6:9)'
           },
-          { type: 'intro', script: 'ܐܒܘܢ ܕܒܫܡܝܐ', scriptType: 'syriac', phonetic: 'a-VUN d-vash-may-YA', english: 'Our Father in heaven', note: 'Root ܐܒ (father) + ܫܡܝܐ (heaven).', audioKey: 'p_avun' },
-          { type: 'intro', script: 'ܢܬܩܕܫ ܫܡܟ', scriptType: 'syriac', phonetic: 'net-qad-DASH sh-MAKH', english: 'Hallowed be Your name', note: 'Same roots as Biblical Aramaic קַדִּישׁ + שֻׁם.', audioKey: 'p_netqaddash' },
+          { type: 'intro', script: 'אֲבוּן דְּבַשְׁמַיָּא', scriptType: 'hebrew', phonetic: 'a-VUN d-vash-may-YA', english: 'Our Father in heaven', note: 'Root אַב (father) + שְׁמַיָּא (heaven).', audioKey: 'p_avun' },
+          { type: 'intro', script: 'נֶתְקַדַּשׁ שְׁמָךְ', scriptType: 'hebrew', phonetic: 'net-qad-DASH sh-MAKH', english: 'Hallowed be Your name', note: 'Same roots as Biblical Aramaic קַדִּישׁ + שֻׁם.', audioKey: 'p_netqaddash' },
           {
             type: 'speak',
             prompt: 'Pray Matthew 6:9 aloud',
-            script: 'ܐܒܘܢ ܕܒܫܡܝܐ ܢܬܩܕܫ ܫܡܟ',
-            scriptType: 'syriac',
+            script: 'אֲבוּן דְּבַשְׁמַיָּא נֶתְקַדַּשׁ שְׁמָךְ',
+            scriptType: 'hebrew',
             phonetic: 'a-VUN d-vash-may-YA net-qad-DASH sh-MAKH',
             english: 'Our Father in heaven, hallowed be Your name.',
             audioKey: 'matt-6-9-13_0'
@@ -1492,8 +1492,8 @@ window.ARAMAIC_UNITS = [
           {
             type: 'speak',
             prompt: 'Pray Matthew 6:10 aloud',
-            script: 'ܬܐܬܐ ܡܠܟܘܬܟ ܢܗܘܐ ܨܒܝܢܟ ܐܝܟܢܐ ܕܒܫܡܝܐ ܐܦ ܒܐܪܥܐ',
-            scriptType: 'syriac',
+            script: 'תֵּאתֵא מַלְכוּתָךְ נֶהְוֵא צֶבְיָנָךְ אַיְכַּנָּא דְּבַשְׁמַיָּא אַף בְּאַרְעָא',
+            scriptType: 'hebrew',
             phonetic: 'TE-te mal-ku-TAKH neh-WE tsev-ya-NAKH ai-kan-NA d-vash-may-YA af b-ar-A',
             english: 'Your kingdom come, Your will be done, as in heaven, so also on earth.',
             audioKey: 'matt-6-9-13_1'
@@ -1509,8 +1509,8 @@ window.ARAMAIC_UNITS = [
           {
             type: 'speak',
             prompt: 'Pray Matthew 6:11 aloud',
-            script: 'ܗܒ ܠܢ ܠܚܡܐ ܕܣܘܢܩܢܢ ܝܘܡܢܐ',
-            scriptType: 'syriac',
+            script: 'הַב לַן לַחְמָא דְּסוּנְקָנַן יַוְמָנָא',
+            scriptType: 'hebrew',
             phonetic: 'HAV lan lach-MA d-sun-qa-NAN yau-ma-NA',
             english: 'Give us the bread of our need this day.',
             audioKey: 'matt-6-9-13_3'
@@ -1518,8 +1518,8 @@ window.ARAMAIC_UNITS = [
           {
             type: 'speak',
             prompt: 'Pray Matthew 6:12 aloud',
-            script: 'ܘܫܒܘܩ ܠܢ ܚܘܒܝܢ ܐܝܟܢܐ ܕܐܦ ܚܢܢ ܫܒܩܢ ܠܚܝܒܝܢ',
-            scriptType: 'syriac',
+            script: 'וַשְׁבוֹק לַן חַוְבַּיְן אַיְכַּנָּא דְּאַף חְנַן שְׁבַקְן לְחַיָּבַיְן',
+            scriptType: 'hebrew',
             phonetic: 'wa-sh-VOQ lan chau-BAIN ai-kan-NA d-af ch-NAN sh-VAQN l-chai-ya-VAIN',
             english: 'And forgive us our debts, as we also have forgiven our debtors.',
             audioKey: 'matt-6-9-13_4'
@@ -1535,8 +1535,8 @@ window.ARAMAIC_UNITS = [
           {
             type: 'speak',
             prompt: 'Pray Matthew 6:13a aloud',
-            script: 'ܘܠܐ ܬܥܠܢ ܠܢܣܝܘܢܐ ܐܠܐ ܦܨܢ ܡܢ ܒܝܫܐ',
-            scriptType: 'syriac',
+            script: 'וְלָא תַּעְלַן לְנֶסְיוּנָא אֶלָּא פַּצָּן מֶן בִּישָׁא',
+            scriptType: 'hebrew',
             phonetic: 'w-LA ta-LAN l-nes-yu-NA el-LA pats-TSAN men bi-SHA',
             english: 'And do not bring us into trial, but deliver us from the evil one.',
             audioKey: 'matt-6-9-13_5'
@@ -1544,8 +1544,8 @@ window.ARAMAIC_UNITS = [
           {
             type: 'speak',
             prompt: 'Pray the final doxology (Matthew 6:13b) aloud',
-            script: 'ܡܛܠ ܕܕܝܠܟ ܗܝ ܡܠܟܘܬܐ ܘܚܝܠܐ ܘܬܫܒܘܚܬܐ ܠܥܠܡ ܥܠܡܝܢ',
-            scriptType: 'syriac',
+            script: 'מֶטּוּל דְּדִילָךְ הִי מַלְכוּתָא וְחַיְלָא וְתֶשְׁבּוּחְתָּא לְעָלַם עָלְמִין',
+            scriptType: 'hebrew',
             phonetic: 'me-TUL d-di-LAKH hi mal-ku-TA w-chai-LA w-tesh-buch-TA l-a-LAM al-MIN',
             english: 'For Yours is the kingdom, and the power, and the glory, forever and ever.',
             audioKey: 'matt-6-9-13_6'

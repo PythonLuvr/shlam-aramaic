@@ -234,103 +234,103 @@ window.ARAMAIC_PRAYERS = [
     id: 'matt-6-9-13',
     title: "The Lord's Prayer (Abun d-bashmayo)",
     reference: 'Matthew 6:9–13 (Peshitta)',
-    tradition: 'Classical Syriac (Peshitta)',
-    scriptType: 'syriac',
-    subtitle: 'New Testament · Classical Syriac Peshitta',
-    context: 'The prayer Jesus taught His disciples, preserved in the Classical Syriac Peshitta. Phonetics follow traditional Eastern/Classical pronunciation (Western vocalization swaps long ā → ō, e.g. Abun d-bashmayo).',
-    source: 'Peshitta.org Interlinear NT (Matthew 6:9–13) & Dukhrana.com (SEDRA vocalization & morphological parsing).',
+    tradition: 'Aramaic Peshitta (Hebrew script)',
+    scriptType: 'hebrew',
+    subtitle: 'New Testament · Aramaic Peshitta in Square Script',
+    context: 'The prayer Jesus taught His disciples from the Aramaic Peshitta, transliterated letter-for-letter into the same square Hebrew script you learn in Biblical Aramaic.',
+    source: 'Peshitta.org Interlinear NT (Matthew 6:9–13) & Dukhrana.com (SEDRA vocalization & morphological parsing), rendered 1-to-1 in square Aramaic/Hebrew script.',
     lines: [
       {
         ref: 'Matt 6:9',
-        script: 'ܐܒܘܢ ܕܒܫܡܝܐ ܢܬܩܕܫ ܫܡܟ',
+        script: 'אֲבוּן דְּבַשְׁמַיָּא נֶתְקַדַּשׁ שְׁמָךְ',
         phonetic: 'a-VUN d-vash-may-YA net-qad-DASH sh-MAKH',
         english: 'Our Father in heaven, hallowed be Your name.',
         words: [
-          { script: 'ܐܒܘܢ', phonetic: 'a-VUN', meaning: 'Our Father', root: 'ܐܒ (father)', note: 'Ab (father) + 1cp suffix (-un)' },
-          { script: 'ܕܒܫܡܝܐ', phonetic: 'd-vash-may-YA', meaning: 'who is in heaven', root: 'ܫܡܝܐ (heaven)', note: 'd- (who) + b- (in) + shmayya (heaven)' },
-          { script: 'ܢܬܩܕܫ', phonetic: 'net-qad-DASH', meaning: 'hallowed / sanctified be', root: 'ܩܕܫ (holy)', note: 'Ethpaal imperfect 3ms' },
-          { script: 'ܫܡܟ', phonetic: 'sh-MAKH', meaning: 'Your name', root: 'ܫܡ (name)', note: 'Noun + 2ms suffix (-akh)' }
+          { script: 'אֲבוּן', phonetic: 'a-VUN', meaning: 'Our Father', root: 'אַב (father)', note: 'Ab (father) + 1cp suffix (-un)' },
+          { script: 'דְּבַשְׁמַיָּא', phonetic: 'd-vash-may-YA', meaning: 'who is in heaven', root: 'שְׁמַיָּא (heaven)', note: 'd- (who) + b- (in) + shmayya (heaven)' },
+          { script: 'נֶתְקַדַּשׁ', phonetic: 'net-qad-DASH', meaning: 'hallowed / sanctified be', root: 'קדשׁ (holy)', note: 'Ethpaal imperfect 3ms' },
+          { script: 'שְׁמָךְ', phonetic: 'sh-MAKH', meaning: 'Your name', root: 'שֻׁם (name)', note: 'Noun + 2ms suffix (-akh)' }
         ]
       },
       {
         ref: 'Matt 6:10a',
-        script: 'ܬܐܬܐ ܡܠܟܘܬܟ ܢܗܘܐ ܨܒܝܢܟ',
+        script: 'תֵּאתֵא מַלְכוּתָךְ נֶהְוֵא צֶבְיָנָךְ',
         phonetic: 'TE-te mal-ku-TAKH neh-WE tsev-ya-NAKH',
         english: 'Your kingdom come, Your will be done,',
         words: [
-          { script: 'ܬܐܬܐ', phonetic: 'TE-te', meaning: 'may it come', root: 'ܐܬܐ (to come)', note: 'Peal imperfect 3fs (agrees with fem. malkuta)' },
-          { script: 'ܡܠܟܘܬܟ', phonetic: 'mal-ku-TAKH', meaning: 'Your kingdom', root: 'ܡܠܟ (king)', note: 'Feminine noun + 2ms suffix' },
-          { script: 'ܢܗܘܐ', phonetic: 'neh-WE', meaning: 'may it be / be done', root: 'ܗܘܐ (to be)', note: 'Peal imperfect 3ms' },
-          { script: 'ܨܒܝܢܟ', phonetic: 'tsev-ya-NAKH', meaning: 'Your will / desire', root: 'ܨܒܐ (to desire)', note: 'Noun + 2ms suffix' }
+          { script: 'תֵּאתֵא', phonetic: 'TE-te', meaning: 'may it come', root: 'אתא (to come)', note: 'Peal imperfect 3fs (agrees with fem. malkuta)' },
+          { script: 'מַלְכוּתָךְ', phonetic: 'mal-ku-TAKH', meaning: 'Your kingdom', root: 'מלך (king)', note: 'Feminine noun + 2ms suffix' },
+          { script: 'נֶהְוֵא', phonetic: 'neh-WE', meaning: 'may it be / be done', root: 'הוא (to be)', note: 'Peal imperfect 3ms' },
+          { script: 'צֶבְיָנָךְ', phonetic: 'tsev-ya-NAKH', meaning: 'Your will / desire', root: 'צבא (to desire)', note: 'Noun + 2ms suffix' }
         ]
       },
       {
         ref: 'Matt 6:10b',
-        script: 'ܐܝܟܢܐ ܕܒܫܡܝܐ ܐܦ ܒܐܪܥܐ',
+        script: 'אַיְכַּנָּא דְּבַשְׁמַיָּא אַף בְּאַרְעָא',
         phonetic: 'ai-kan-NA d-vash-may-YA af b-ar-A',
         english: 'As in heaven, so also on earth.',
         words: [
-          { script: 'ܐܝܟܢܐ', phonetic: 'ai-kan-NA', meaning: 'just as / in the manner', root: 'ܐܝܟ (as)', note: 'Comparative adverb' },
-          { script: 'ܕܒܫܡܝܐ', phonetic: 'd-vash-may-YA', meaning: 'in heaven', root: 'ܫܡܝܐ (heaven)', note: 'Same form as v. 9' },
-          { script: 'ܐܦ', phonetic: 'af', meaning: 'also / so', root: 'ܐܦ (also)', note: 'Same particle as Biblical Aramaic אַף' },
-          { script: 'ܒܐܪܥܐ', phonetic: 'b-ar-A', meaning: 'on earth', root: 'ܐܪܥܐ (earth)', note: 'Compare Biblical Aramaic בְּאַרְעָא' }
+          { script: 'אַיְכַּנָּא', phonetic: 'ai-kan-NA', meaning: 'just as / in the manner', root: 'איך (as)', note: 'Comparative adverb' },
+          { script: 'דְּבַשְׁמַיָּא', phonetic: 'd-vash-may-YA', meaning: 'in heaven', root: 'שְׁמַיָּא (heaven)', note: 'Same form as v. 9' },
+          { script: 'אַף', phonetic: 'af', meaning: 'also / so', root: 'אַף (also)', note: 'Same particle as Biblical Aramaic אַף' },
+          { script: 'בְּאַרְעָא', phonetic: 'b-ar-A', meaning: 'on earth', root: 'אַרְעָא (earth)', note: 'Compare Biblical Aramaic בְּאַרְעָא' }
         ]
       },
       {
         ref: 'Matt 6:11',
-        script: 'ܗܒ ܠܢ ܠܚܡܐ ܕܣܘܢܩܢܢ ܝܘܡܢܐ',
+        script: 'הַב לַן לַחְמָא דְּסוּנְקָנַן יַוְמָנָא',
         phonetic: 'HAV lan lach-MA d-sun-qa-NAN yau-ma-NA',
         english: 'Give us the bread of our need this day.',
         words: [
-          { script: 'ܗܒ', phonetic: 'HAV', meaning: 'give!', root: 'ܝܗܒ (to give)', note: 'Peal imperative 2ms (initial yod drops)' },
-          { script: 'ܠܢ', phonetic: 'lan', meaning: 'to us', root: 'ܠ (to)', note: 'Preposition + 1cp suffix' },
-          { script: 'ܠܚܡܐ', phonetic: 'lach-MA', meaning: 'the bread', root: 'ܠܚܡ (bread)', note: 'Emphatic state' },
-          { script: 'ܕܣܘܢܩܢܢ', phonetic: 'd-sun-qa-NAN', meaning: 'of our need', root: 'ܣܢܩ (to need)', note: 'd- (of) + sunqan (need) + -an (our)' },
-          { script: 'ܝܘܡܢܐ', phonetic: 'yau-ma-NA', meaning: 'today / this day', root: 'ܝܘܡ (day)', note: 'Compare Biblical Aramaic יוֹם' }
+          { script: 'הַב', phonetic: 'HAV', meaning: 'give!', root: 'יהב (to give)', note: 'Peal imperative 2ms (initial yod drops)' },
+          { script: 'לַן', phonetic: 'lan', meaning: 'to us', root: 'לְ (to)', note: 'Preposition + 1cp suffix' },
+          { script: 'לַחְמָא', phonetic: 'lach-MA', meaning: 'the bread', root: 'לְחֵם (bread)', note: 'Emphatic state' },
+          { script: 'דְּסוּנְקָנַן', phonetic: 'd-sun-qa-NAN', meaning: 'of our need', root: 'סנק (to need)', note: 'd- (of) + sunqan (need) + -an (our)' },
+          { script: 'יַוְמָנָא', phonetic: 'yau-ma-NA', meaning: 'today / this day', root: 'יוֹם (day)', note: 'Compare Biblical Aramaic יוֹם' }
         ]
       },
       {
         ref: 'Matt 6:12',
-        script: 'ܘܫܒܘܩ ܠܢ ܚܘܒܝܢ ܐܝܟܢܐ ܕܐܦ ܚܢܢ ܫܒܩܢ ܠܚܝܒܝܢ',
+        script: 'וַשְׁבוֹק לַן חַוְבַּיְן אַיְכַּנָּא דְּאַף חְנַן שְׁבַקְן לְחַיָּבַיְן',
         phonetic: 'wa-sh-VOQ lan chau-BAIN ai-kan-NA d-af ch-NAN sh-VAQN l-chai-ya-VAIN',
         english: 'And forgive us our debts, as we also have forgiven our debtors.',
         words: [
-          { script: 'ܘܫܒܘܩ', phonetic: 'wa-sh-VOQ', meaning: 'and forgive / release', root: 'ܫܒܩ (to leave, forgive)', note: 'Peal imperative 2ms' },
-          { script: 'ܠܢ', phonetic: 'lan', meaning: 'to us', root: 'ܠ', note: 'Preposition + 1cp suffix' },
-          { script: 'ܚܘܒܝܢ', phonetic: 'chau-BAIN', meaning: 'our debts / offenses', root: 'ܚܘܒ (debt, guilt)', note: 'Plural + 1cp suffix' },
-          { script: 'ܐܝܟܢܐ ܕܐܦ', phonetic: 'ai-kan-NA d-af', meaning: 'just as also', root: 'ܐܝܟ + ܐܦ', note: 'Comparative clause' },
-          { script: 'ܚܢܢ', phonetic: 'ch-NAN', meaning: 'we', root: 'ܚܢܢ (we)', note: '1cp independent pronoun' },
-          { script: 'ܫܒܩܢ', phonetic: 'sh-VAQN', meaning: 'we have forgiven', root: 'ܫܒܩ (to forgive)', note: 'Peal perfect 1cp' },
-          { script: 'ܠܚܝܒܝܢ', phonetic: 'l-chai-ya-VAIN', meaning: 'to our debtors / those who wronged us', root: 'ܚܝܒ (debtor)', note: 'l- + plural + 1cp suffix' }
+          { script: 'וַשְׁבוֹק', phonetic: 'wa-sh-VOQ', meaning: 'and forgive / release', root: 'שׁבק (to leave, forgive)', note: 'Peal imperative 2ms' },
+          { script: 'לַן', phonetic: 'lan', meaning: 'to us', root: 'לְ', note: 'Preposition + 1cp suffix' },
+          { script: 'חַוְבַּיְן', phonetic: 'chau-BAIN', meaning: 'our debts / offenses', root: 'חוב (debt, guilt)', note: 'Plural + 1cp suffix' },
+          { script: 'אַיְכַּנָּא דְּאַף', phonetic: 'ai-kan-NA d-af', meaning: 'just as also', root: 'איך + אַף', note: 'Comparative clause' },
+          { script: 'חְנַן', phonetic: 'ch-NAN', meaning: 'we', root: 'חְנַן (we)', note: '1cp independent pronoun' },
+          { script: 'שְׁבַקְן', phonetic: 'sh-VAQN', meaning: 'we have forgiven', root: 'שׁבק (to forgive)', note: 'Peal perfect 1cp' },
+          { script: 'לְחַיָּבַיְן', phonetic: 'l-chai-ya-VAIN', meaning: 'to our debtors / those who wronged us', root: 'חיב (debtor)', note: 'l- + plural + 1cp suffix' }
         ]
       },
       {
         ref: 'Matt 6:13a',
-        script: 'ܘܠܐ ܬܥܠܢ ܠܢܣܝܘܢܐ ܐܠܐ ܦܨܢ ܡܢ ܒܝܫܐ',
+        script: 'וְלָא תַּעְלַן לְנֶסְיוּנָא אֶלָּא פַּצָּן מֶן בִּישָׁא',
         phonetic: 'w-LA ta-LAN l-nes-yu-NA el-LA pats-TSAN men bi-SHA',
         english: 'And do not bring us into trial, but deliver us from the evil one.',
         words: [
-          { script: 'ܘܠܐ', phonetic: 'w-LA', meaning: 'and not', root: 'ܠܐ (not)', note: 'Same as Biblical Aramaic וְלָא' },
-          { script: 'ܬܥܠܢ', phonetic: 'ta-LAN', meaning: 'bring us / lead us in', root: 'ܥܠ (to enter)', note: 'Aphel imperfect 2ms + 1cp suffix (Dukhrana)' },
-          { script: 'ܠܢܣܝܘܢܐ', phonetic: 'l-nes-yu-NA', meaning: 'into trial / temptation', root: 'ܢܣܐ (to test)', note: 'l- + emphatic state' },
-          { script: 'ܐܠܐ', phonetic: 'el-LA', meaning: 'but / rather', root: 'ܐܠܐ', note: 'Adversative particle' },
-          { script: 'ܦܨܢ', phonetic: 'pats-TSAN', meaning: 'deliver us!', root: 'ܦܨܐ (to deliver)', note: 'Pael imperative 2ms + 1cp suffix (Dukhrana: ܦܰܨܳܢ)' },
-          { script: 'ܡܢ', phonetic: 'men', meaning: 'from', root: 'ܡܢ (from)', note: 'Same as Biblical Aramaic מִן' },
-          { script: 'ܒܝܫܐ', phonetic: 'bi-SHA', meaning: 'the evil (one)', root: 'ܒܐܫ (evil)', note: 'Masculine singular emphatic (Dukhrana)' }
+          { script: 'וְלָא', phonetic: 'w-LA', meaning: 'and not', root: 'לָא (not)', note: 'Same as Biblical Aramaic וְלָא' },
+          { script: 'תַּעְלַן', phonetic: 'ta-LAN', meaning: 'bring us / lead us in', root: 'עלל (to enter)', note: 'Aphel imperfect 2ms + 1cp suffix (Dukhrana)' },
+          { script: 'לְנֶסְיוּנָא', phonetic: 'l-nes-yu-NA', meaning: 'into trial / temptation', root: 'נסא (to test)', note: 'l- + emphatic state' },
+          { script: 'אֶלָּא', phonetic: 'el-LA', meaning: 'but / rather', root: 'אֶלָּא', note: 'Adversative particle' },
+          { script: 'פַּצָּן', phonetic: 'pats-TSAN', meaning: 'deliver us!', root: 'פצא (to deliver)', note: 'Pael imperative 2ms + 1cp suffix (Dukhrana)' },
+          { script: 'מֶן', phonetic: 'men', meaning: 'from', root: 'מִן (from)', note: 'Same as Biblical Aramaic מִן' },
+          { script: 'בִּישָׁא', phonetic: 'bi-SHA', meaning: 'the evil (one)', root: 'באשׁ (evil)', note: 'Masculine singular emphatic (Dukhrana)' }
         ]
       },
       {
         ref: 'Matt 6:13b',
-        script: 'ܡܛܠ ܕܕܝܠܟ ܗܝ ܡܠܟܘܬܐ ܘܚܝܠܐ ܘܬܫܒܘܚܬܐ ܠܥܠܡ ܥܠܡܝܢ',
+        script: 'מֶטּוּל דְּדִילָךְ הִי מַלְכוּתָא וְחַיְלָא וְתֶשְׁבּוּחְתָּא לְעָלַם עָלְמִין',
         phonetic: 'me-TUL d-di-LAKH hi mal-ku-TA w-chai-LA w-tesh-buch-TA l-a-LAM al-MIN',
         english: 'For Yours is the kingdom, and the power, and the glory, forever and ever.',
         words: [
-          { script: 'ܡܛܠ', phonetic: 'me-TUL', meaning: 'for / because', root: 'ܡܛܠ', note: 'Causal particle' },
-          { script: 'ܕܕܝܠܟ ܗܝ', phonetic: 'd-di-LAKH hi', meaning: 'Yours is', root: 'ܕܝܠ (own)', note: '2ms possessive + 3fs enclitic pronoun' },
-          { script: 'ܡܠܟܘܬܐ', phonetic: 'mal-ku-TA', meaning: 'the kingdom', root: 'ܡܠܟ (king)', note: 'Compare Daniel 4:34 מַלְכוּתֵהּ' },
-          { script: 'ܘܚܝܠܐ', phonetic: 'w-chai-LA', meaning: 'and the power / strength', root: 'ܚܝܠ (power)', note: 'Compare Biblical Aramaic חַיִל' },
-          { script: 'ܘܬܫܒܘܚܬܐ', phonetic: 'w-tesh-buch-TA', meaning: 'and the glory / praise', root: 'ܫܒܚ (to praise)', note: 'Same root as Daniel 2:23 מְשַׁבַּח' },
-          { script: 'ܠܥܠܡ ܥܠܡܝܢ', phonetic: 'l-a-LAM al-MIN', meaning: 'to the age of ages (forever)', root: 'ܥܠܡ (eternity)', note: 'Compare Daniel 6:26 לְעָלְמִין' }
+          { script: 'מֶטּוּל', phonetic: 'me-TUL', meaning: 'for / because', root: 'מטל', note: 'Causal particle' },
+          { script: 'דְּדִילָךְ הִי', phonetic: 'd-di-LAKH hi', meaning: 'Yours is', root: 'דיל (own)', note: '2ms possessive + 3fs enclitic pronoun' },
+          { script: 'מַלְכוּתָא', phonetic: 'mal-ku-TA', meaning: 'the kingdom', root: 'מלך (king)', note: 'Compare Daniel 4:34 מַלְכוּתֵהּ' },
+          { script: 'וְחַיְלָא', phonetic: 'w-chai-LA', meaning: 'and the power / strength', root: 'חַיִל (power)', note: 'Compare Biblical Aramaic חַיִל' },
+          { script: 'וְתֶשְׁבּוּחְתָּא', phonetic: 'w-tesh-buch-TA', meaning: 'and the glory / praise', root: 'שׁבח (to praise)', note: 'Same root as Daniel 2:23 מְשַׁבַּח' },
+          { script: 'לְעָלַם עָלְמִין', phonetic: 'l-a-LAM al-MIN', meaning: 'to the age of ages (forever)', root: 'עָלַם (eternity)', note: 'Compare Daniel 6:26 לְעָלְמִין' }
         ]
       }
     ]
