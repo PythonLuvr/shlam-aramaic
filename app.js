@@ -384,6 +384,106 @@
     return null;
   }
 
+  // Verified gender & register/prayer-context tags (grounded in Pappas, Rosenthal, Masoretic Daniel & Peshitta)
+  const WORD_CONTEXT = (function buildWordContext() {
+    const entries = {
+      'אַב': { gender: 'Masculine', tone: 'Everyday · To God: Abba (אַבָּא)' },
+      'אֲבָהָתִי': { gender: 'Masculine', tone: 'Earthly ancestors' },
+      'אֱלָהָא': { gender: 'Masculine', tone: 'Holy' },
+      'אֱלָהּ': { gender: 'Masculine', tone: 'Holy' },
+      'אֱלָהִי': { gender: 'Masculine', tone: 'Holy · To God' },
+      'אֱלָהַנָא': { gender: 'Masculine', tone: 'Holy · To God' },
+      'עִלַּי': { gender: 'Masculine', tone: 'Holy · Only for God' },
+      'עִלָּאָה': { gender: 'Masculine', tone: 'Holy · Only for God' },
+      'מָרֵא': { gender: 'Masculine', tone: 'Formal · God or king' },
+      'אַנְתָּה': { gender: 'Masculine', tone: 'To God · Male listener' },
+      'וְאַנְתָּה': { gender: 'Masculine', tone: 'To God · Male listener' },
+      'לָךְ': { gender: 'Masculine', tone: 'To God · Male listener' },
+      'שְׁמֵהּ': { gender: 'Masculine', tone: 'Holy · His name' },
+      'אֲנָה': { gender: 'Neutral', tone: 'Everyday · Any speaker' },
+      'אֲנַחְנָא': { gender: 'Neutral', tone: 'Everyday · Any group' },
+      'הוּא': { gender: 'Masculine', tone: 'Everyday · God or man' },
+      'לִי': { gender: 'Neutral', tone: 'Everyday · Any speaker' },
+      'לַנָא': { gender: 'Neutral', tone: 'Everyday · Any group' },
+      'שְׁמַיָּא': { gender: 'Masculine', tone: 'Everyday · Always plural' },
+      'בִּשְׁמַיָּא': { gender: 'Masculine', tone: 'Everyday · Always plural' },
+      'שְׁלָם': { gender: 'Masculine', tone: 'Everyday · Greeting / prayer' },
+      'חַי': { gender: 'Masculine', tone: 'Prayer · Living God' },
+      'חַיָּא': { gender: 'Masculine', tone: 'Prayer · Living God' },
+      'קַדִּישׁ': { gender: 'Masculine', tone: 'Holy' },
+      'טָב': { gender: 'Masculine', tone: 'Everyday · God or thing' },
+      'רַב': { gender: 'Masculine', tone: 'Formal · God or great' },
+      'וְרַב': { gender: 'Masculine', tone: 'Formal · God or great' },
+      'קַיָּם': { gender: 'Masculine', tone: 'Prayer · Enduring God' },
+      'עָלַם': { gender: 'Masculine', tone: 'Everyday · Eternity' },
+      'עָלְמָא': { gender: 'Masculine', tone: 'Everyday · Eternity' },
+      'לְעָלְמִין': { gender: 'Masculine', tone: 'Prayer · Forever' },
+      'מַלְכוּתָא': { gender: 'Feminine', tone: 'Formal · God or king' },
+      'מִן': { gender: 'Neutral', tone: 'Everyday' },
+      'עִם': { gender: 'Neutral', tone: 'Everyday' },
+      'קֳדָם': { gender: 'Neutral', tone: 'Formal · Before God or king' },
+      'אַרְעָא': { gender: 'Feminine', tone: 'Everyday' },
+      'וּבְאַרְעָא': { gender: 'Feminine', tone: 'Everyday' },
+      'כֹּל': { gender: 'Neutral', tone: 'Everyday' },
+      'כְּעַן': { gender: 'Neutral', tone: 'Everyday' },
+      'דִּי': { gender: 'Neutral', tone: 'Everyday' },
+      'מְבָרַךְ': { gender: 'Masculine', tone: 'Prayer · Blessing God' },
+      'מְהוֹדֵא': { gender: 'Masculine', tone: 'Prayer · Male speaker' },
+      'מְשַׁבַּח': { gender: 'Masculine', tone: 'Prayer · Male speaker' },
+      'וּמְשַׁבַּח': { gender: 'Masculine', tone: 'Prayer · Male speaker' },
+      'חָכְמְתָא': { gender: 'Feminine', tone: 'Everyday' },
+      'וְחָכְמְתָא': { gender: 'Feminine', tone: 'Everyday' },
+      'גְּבוּרְתָא': { gender: 'Feminine', tone: 'Formal · Power' },
+      'וּגְבוּרְתָא': { gender: 'Feminine', tone: 'Formal · Power' },
+      'יָהֵב': { gender: 'Masculine', tone: 'Prayer · God gives' },
+      'יָדַע': { gender: 'Masculine', tone: 'Prayer · God knows' },
+      'הַב': { gender: 'Masculine', tone: 'To God · Request' },
+      'שְׁמַע': { gender: 'Masculine', tone: 'To God · Request' },
+      'בָּרֵךְ': { gender: 'Masculine', tone: 'To God · Request' },
+      'רוּחַ': { gender: 'Feminine', tone: 'Everyday · Spirit or wind' },
+      'לֵב': { gender: 'Masculine', tone: 'Everyday' },
+      'יַד': { gender: 'Feminine', tone: 'Everyday' },
+      'יוֹם': { gender: 'Masculine', tone: 'Everyday' },
+      'נְהוֹרָא': { gender: 'Masculine', tone: 'Everyday · Light' },
+      'בָּרְכֵת': { gender: 'Neutral', tone: 'Prayer · Any speaker' },
+      'יְהַבְתְּ': { gender: 'Masculine', tone: 'To God · Male listener' },
+      'לָא': { gender: 'Neutral', tone: 'Everyday' },
+      'אִיתַי': { gender: 'Neutral', tone: 'Everyday' },
+      'לֶהֱוֵא': { gender: 'Masculine', tone: 'Prayer · Blessing' },
+      'ܐܒܘܢ': { gender: 'Masculine', tone: 'Holy · To God ("Our Father")' },
+      'ܐܒܘܢ ܕܒܫܡܝܐ': { gender: 'Masculine', tone: 'Holy · To God' },
+      'ܢܬܩܕܫ ܫܡܟ': { gender: 'Masculine', tone: 'Holy · To God' }
+    };
+    const exact = new Map();
+    const stripped = new Map();
+    Object.keys(entries).forEach((k) => {
+      exact.set(k, entries[k]);
+      const st = stripVowels(k);
+      if (st && !stripped.has(st)) stripped.set(st, entries[k]);
+    });
+    return { exact, stripped };
+  })();
+
+  function lookupWordContext(raw) {
+    if (!raw) return null;
+    const clean = String(raw).trim().replace(/^[\s.,;:!?()·→←]+|[\s.,;:!?()·→←]+$/g, '');
+    if (!clean) return null;
+    if (WORD_CONTEXT.exact.has(clean)) return WORD_CONTEXT.exact.get(clean);
+    const st = stripVowels(clean);
+    if (st && WORD_CONTEXT.stripped.has(st)) return WORD_CONTEXT.stripped.get(st);
+    return null;
+  }
+
+  function contextTagsHTML(raw) {
+    const ctx = lookupWordContext(raw);
+    if (!ctx) return '';
+    return `
+      <div class="ctx-tags">
+        <span class="ctx-tag">${esc(ctx.gender)}</span>
+        <span class="ctx-tag tone">${esc(ctx.tone)}</span>
+      </div>`;
+  }
+
   function renderPeekPhrase(text, scriptCls, fontSize = '2.05rem') {
     const tokens = String(text || '').trim().split(/\s+/).filter(Boolean);
     let interactiveCount = 0;
@@ -830,6 +930,7 @@
           <div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           <div class="display-english">${esc(step.english)}</div>
+          ${contextTagsHTML(step.script)}
           ${audioButtonsHTML(step.audioKey)}
           <div class="breakdown-row">${tilesHTML}</div>
           <p class="footnote">${esc(step.explanation || '')}</p>
@@ -930,6 +1031,7 @@
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
           <div class="display-english">${esc(step.english)}</div>
+          ${contextTagsHTML(step.script)}
           <p class="footnote">${esc(step.note || '')}</p>
         </div>`;
       nextBtn.textContent = 'Continue';
@@ -1297,7 +1399,9 @@
         if (entry.audioKey) playAudio(entry.audioKey, 1.0);
         const pill = document.getElementById('lesson-peek-pill');
         if (pill) {
-          pill.innerHTML = `${entry.phonetic ? `<strong>${esc(entry.phonetic)}</strong>` : ''}${entry.phonetic && entry.english ? ' · ' : ''}${esc(entry.english || '')}`;
+          const ctx = lookupWordContext(peekBtn.dataset.peek);
+          const ctxLine = ctx ? `<div style="font-size:0.72rem;color:var(--ink-soft);margin-top:0.15rem;">${esc(ctx.gender)} · ${esc(ctx.tone)}</div>` : '';
+          pill.innerHTML = `${entry.phonetic ? `<strong>${esc(entry.phonetic)}</strong>` : ''}${entry.phonetic && entry.english ? ' · ' : ''}${esc(entry.english || '')}${ctxLine}`;
           pill.classList.remove('hidden');
         }
       }
@@ -1814,6 +1918,7 @@
     sc.textContent = word.script;
     document.getElementById('ws-phonetic').textContent = word.phonetic;
     document.getElementById('ws-meaning').textContent = word.meaning;
+    document.getElementById('ws-tags').innerHTML = contextTagsHTML(word.script);
     document.getElementById('ws-root').textContent = word.root ? `Root: ${word.root}` : '';
     document.getElementById('ws-note').textContent = word.note || '';
     document.getElementById('word-sheet').classList.remove('hidden');
@@ -1930,6 +2035,7 @@
     audioSlot.innerHTML = c.audioKey ? audioButtonsHTML(c.audioKey) : '';
     document.getElementById('fc-phonetic').textContent = c.phonetic;
     document.getElementById('fc-english').textContent = c.english;
+    document.getElementById('fc-tags').innerHTML = contextTagsHTML(c.aramaic);
     document.getElementById('fc-source').textContent = c.source;
     document.getElementById('fc-back').classList.add('hidden');
     document.getElementById('fc-hint').classList.remove('hidden');

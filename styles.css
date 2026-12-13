@@ -917,6 +917,32 @@ h1, h2, h3 {
   font-weight: 500;
 }
 
+/* Gender & Prayer-Context Tags */
+.ctx-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.45rem auto 0.25rem;
+}
+
+.ctx-tag {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--ink-soft);
+}
+
+.ctx-tag.tone {
+  border-color: rgba(78, 110, 80, 0.3);
+  background: var(--sage-tint);
+  color: var(--sage);
+}
+
 /* Lesson Footer */
 .lesson-footer {
   max-width: 560px;
