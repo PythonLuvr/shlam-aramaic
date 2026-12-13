@@ -646,8 +646,7 @@
             ${peek.interactiveCount > 0 ? peek.html : `<div class="display-script ${scriptCls}" style="font-size:1.75rem;" dir="rtl">${esc(step.exampleScript)}</div>`}
             ${prefs.phonetics ? `<div class="display-phonetic" style="font-size:0.9rem;">${esc(step.examplePhonetic)}</div>` : ''}
           </div>
-          ${peek.interactiveCount > 0 ? `<p class="footnote" style="margin-top:0.5rem;">Tap any underlined word to hear it and see its meaning.</p>` : ''}
-          <p class="footnote">${esc(step.source)}</p>
+          ${peek.interactiveCount > 0 ? `<p class="footnote" style="margin-top:0.45rem;">Tap underlined words to hear</p>` : ''}
         </div>`;
       nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
@@ -658,13 +657,12 @@
         <div class="open-card ${enterCls}">
           <h2 class="step-prompt">${esc(step.sound)}</h2>
           <div class="trace-letter-name">Letter name: ${esc(step.name)}</div>
-          <p class="step-guide">Watch the numbered stroke order, then trace with your finger or mouse.</p>
           <div class="trace-wrap">
             <div class="trace-guide" dir="rtl">${esc(step.letter)}</div>
             ${buildTraceOverlaySVG(strokeData, state.hideTraceArrows)}
             <canvas id="trace-canvas" class="trace-canvas"></canvas>
           </div>
-          <p class="footnote">${esc(step.hint || 'Follow the numbered arrows in order.')}</p>
+          <p class="footnote">${esc(step.hint || 'Trace the letter.')}</p>
           <div class="trace-controls">
             ${strokeData && strokeData.audioKey ? `<button class="btn-audio btn-audio-sm" data-play="${strokeData.audioKey}" data-rate="1">${SVG.play} Listen</button>` : ''}
             ${strokeData ? `<button type="button" id="trace-replay" class="btn-audio btn-audio-sm">Watch stroke</button>` : ''}
@@ -689,8 +687,7 @@
 
       stage.innerHTML = `
         <div class="open-card ${enterCls}">
-          <h2 class="step-prompt">${esc(step.title)}</h2>
-          <p class="step-guide">Tap any letter tile below to hear its sound (read right to left).</p>
+          <p class="step-guide" style="margin-top:0;">Tap each letter · Right to left</p>
           <div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           <div class="display-english">${esc(step.english)}</div>
@@ -702,6 +699,12 @@
       nextBtn.disabled = false;
     } else if (step.type === 'type') {
       if (step.audioKey) autoPlayKey = step.audioKey;
+      const vowelBtnsHTML = getVowelButtonsForTarget(step.targetScript).map((v) => `
+        <button type="button" class="vowel-btn" data-vowel="${v.cls}" data-vowel-mark="${esc(v.mark)}" aria-label="Vowel ${v.label}">
+          <span class="vb-mark">◌${v.mark}</span>
+          <span class="vb-lbl">${v.label}</span>
+        </button>`).join('');
+
       const keysHTML = (step.keys || []).map((k) =>
         `<button type="button" class="key-btn" data-key="${esc(k)}">${esc(k)}</button>`
       ).join('') + `<button type="button" class="key-btn key-back" data-key-back ${state.stepSolved ? 'disabled' : ''}>⌫</button>`;
@@ -710,11 +713,12 @@
         <div class="open-card ${enterCls}">
           ${retryBadgeHTML}
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          <p class="step-guide">Tap each letter to hear it and spell the word — vowels fill in automatically.</p>
+          <p class="step-guide">Tap a letter, then a vowel mark</p>
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
           <input id="type-input" class="type-input" dir="rtl" lang="arc" autocomplete="off" spellcheck="false"
                  placeholder="Type here" value="${esc(state.typedAnswer)}" ${state.stepSolved ? 'disabled' : ''}>
+          <div class="vowel-bar" aria-label="Vowel marks">${vowelBtnsHTML}</div>
           <div class="keypad">${keysHTML}</div>
           ${!state.stepSolved ? `
             <div class="step-sub-actions">
@@ -729,11 +733,16 @@
           const prevLen = state.typedAnswer.length;
           state.typedAnswer = inp.value;
           if (state.typedAnswer.length > prevLen) {
-            const lastChar = stripVowels(state.typedAnswer.slice(-1));
-            const lk = WORD_LEXICON.letterAudioMap[lastChar];
-            if (lk) playAudio(lk, 1.0);
+            const lastRaw = state.typedAnswer.slice(-1);
+            const vCls = vowelClassOf(lastRaw);
+            if (vCls) {
+              playAudio(`vow_${vCls}`, 1.0);
+            } else {
+              const lk = WORD_LEXICON.letterAudioMap[stripVowels(lastRaw)];
+              if (lk) playAudio(lk, 1.0);
+            }
           }
-          stage.querySelectorAll('.key-btn.key-hint').forEach((b) => b.classList.remove('key-hint'));
+          stage.querySelectorAll('.key-hint').forEach((b) => b.classList.remove('key-hint'));
           if (state.stepAttemptedWrong) clearFeedback();
           nextBtn.disabled = state.typedAnswer.trim().length === 0;
         });
@@ -744,7 +753,6 @@
       if (step.audioKey) autoPlayKey = step.audioKey;
       stage.innerHTML = `
         <div class="open-card ${enterCls}">
-          <p class="step-guide" style="margin-top:0;">Listen and say the word aloud before continuing.</p>
           <div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
@@ -771,7 +779,6 @@
         <div class="open-card ${enterCls}">
           ${retryBadgeHTML}
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          <p class="step-guide">Choose the matching answer, then tap Check.</p>
           ${step.script ? `<div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>` : ''}
           ${step.phonetic && prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
@@ -791,7 +798,7 @@
               <span class="t-scr">${esc(c.script)}</span>
               ${prefs.phonetics ? `<span class="t-ph">${esc(c.phonetic)}</span>` : ''}
             </button>`).join('')
-        : `<span class="meta-line" style="direction:ltr;align-self:center;">Tap words below in order</span>`;
+        : `<span class="meta-line" style="direction:ltr;align-self:center;">Tap words in order</span>`;
 
       const poolHTML = step.pool.map((tok, idx) => {
         const hit = state.showBuildHints ? lookupWord(tok.script) : null;
@@ -807,13 +814,13 @@
         <div class="open-card ${enterCls}">
           ${retryBadgeHTML}
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          <p class="step-guide">Tap each word to hear it and build the phrase right-to-left.</p>
+          <p class="step-guide">Tap words · Right to left</p>
           ${step.hint ? `<p class="footnote" style="margin-top:-0.35rem;">${esc(step.hint)}</p>` : ''}
           <div class="build-slots">${slotsHTML}</div>
           <div class="build-pool">${poolHTML}</div>
           ${!state.stepSolved ? `
             <div class="step-sub-actions">
-              <button type="button" id="toggle-build-hints" class="link-btn">${state.showBuildHints ? 'Hide word meanings' : 'Show word meanings'}</button>
+              <button type="button" id="toggle-build-hints" class="link-btn">${state.showBuildHints ? 'Hide meanings' : 'Show meanings'}</button>
               ${state.stepAttemptedWrong ? `<button type="button" id="btn-show-answer" class="link-btn">Show answer</button>` : ''}
             </div>` : ''}
           ${state.stepSolved ? audioButtonsHTML(step.audioKey) : ''}
@@ -826,7 +833,7 @@
       stage.innerHTML = `
         <div class="open-card ${enterCls}">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          <p class="step-guide">${peek.interactiveCount > 0 ? 'Tap any underlined word to hear it and see its meaning.' : 'Listen, then speak the phrase aloud.'}</p>
+          <p class="step-guide">${peek.interactiveCount > 0 ? 'Tap any word · Speak aloud' : 'Listen · Speak aloud'}</p>
           ${peek.interactiveCount > 0 ? peek.html : `<div class="display-script ${scriptCls}" style="font-size:2.15rem;" dir="rtl">${esc(step.script)}</div>`}
           ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           <div class="display-english">${esc(step.english)}</div>
@@ -848,37 +855,93 @@
     }
   }
 
+  // Vowel mark helpers for interactive typing with niqqud
+  function vowelClassOf(ch) {
+    if (ch === '\u05B7' || ch === '\u05B8' || ch === '\u05B2') return 'a';
+    if (ch === '\u05B6' || ch === '\u05B5' || ch === '\u05B1') return 'e';
+    if (ch === '\u05B4') return 'i';
+    if (ch === '\u05B9' || ch === '\u05B3') return 'o';
+    if (ch === '\u05BB') return 'u';
+    return null;
+  }
+
+  function getVowelButtonsForTarget(targetScript) {
+    const str = String(targetScript || '');
+    const pickMark = (chars, fallback) => chars.find((c) => str.includes(c)) || fallback;
+    const btns = [
+      { cls: 'a', label: 'a', mark: pickMark(['\u05B7', '\u05B8', '\u05B2'], '\u05B7') },
+      { cls: 'e', label: 'e', mark: pickMark(['\u05B1', '\u05B5', '\u05B6'], '\u05B6') },
+      { cls: 'i', label: 'i', mark: '\u05B4' },
+      { cls: 'o', label: 'o', mark: pickMark(['\u05B9', '\u05B3'], '\u05B9') }
+    ];
+    if (str.includes('\u05BB')) btns.push({ cls: 'u', label: 'u', mark: '\u05BB' });
+    return btns;
+  }
+
+  function tokenizeWithVowels(str) {
+    const out = [];
+    for (const ch of String(str || '')) {
+      if (ch >= '\u05D0' && ch <= '\u05EA') {
+        out.push({ type: 'letter', value: ch, raw: ch });
+      } else {
+        const vc = vowelClassOf(ch);
+        if (vc) out.push({ type: 'vowel', value: vc, raw: ch });
+      }
+    }
+    return out;
+  }
+
+  function tokensEqual(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].type !== b[i].type || a[i].value !== b[i].value) return false;
+    }
+    return true;
+  }
+
   function giveTypeHint() {
     const item = state.lessonQueue[state.stepIndex];
     if (!item || item.step.type !== 'type' || state.stepSolved) return;
     const step = item.step;
-    const target = stripVowels(step.targetConsonants);
-    const typed = stripVowels(state.typedAnswer);
+    const targetTokens = tokenizeWithVowels(step.targetScript);
+    const typedTokens = tokenizeWithVowels(state.typedAnswer);
 
     let matchLen = 0;
-    while (matchLen < typed.length && matchLen < target.length && typed[matchLen] === target[matchLen]) {
+    while (
+      matchLen < typedTokens.length &&
+      matchLen < targetTokens.length &&
+      typedTokens[matchLen].type === targetTokens[matchLen].type &&
+      typedTokens[matchLen].value === targetTokens[matchLen].value
+    ) {
       matchLen += 1;
     }
 
-    // If the user mistyped beyond the matching prefix, gently trim back to the valid prefix
-    if (typed.length > matchLen) {
-      state.typedAnswer = target.slice(0, matchLen);
+    // Trim back to the valid prefix if user mistyped beyond it
+    if (typedTokens.length > matchLen) {
+      state.typedAnswer = targetTokens.slice(0, matchLen).map((t) => t.raw).join('');
       const inp = document.getElementById('type-input');
       if (inp) inp.value = state.typedAnswer;
       document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
     }
 
-    const nextChar = target[matchLen];
-    if (!nextChar) return;
+    const nextTok = targetTokens[matchLen];
+    if (!nextTok) return;
 
     const stage = document.getElementById('lesson-stage');
-    stage.querySelectorAll('.key-btn.key-hint').forEach((b) => b.classList.remove('key-hint'));
-    const btn = Array.from(stage.querySelectorAll('[data-key]')).find((b) => stripVowels(b.dataset.key) === nextChar);
-    if (btn) btn.classList.add('key-hint');
+    stage.querySelectorAll('.key-hint').forEach((b) => b.classList.remove('key-hint'));
 
-    const lk = WORD_LEXICON.letterAudioMap[nextChar];
-    if (lk) playAudio(lk, 1.0);
-    showFeedback('good', 'Next letter highlighted — tap it to add.');
+    if (nextTok.type === 'vowel') {
+      const vBtn = stage.querySelector(`[data-vowel="${nextTok.value}"]`);
+      if (vBtn) vBtn.classList.add('key-hint');
+      playAudio(`vow_${nextTok.value}`, 1.0);
+      showFeedback('good', `Tap the "${nextTok.value}" vowel mark.`);
+    } else {
+      const btn = Array.from(stage.querySelectorAll('[data-key]')).find((b) => stripVowels(b.dataset.key) === nextTok.value);
+      if (btn) btn.classList.add('key-hint');
+      const lk = WORD_LEXICON.letterAudioMap[nextTok.value];
+      if (lk) playAudio(lk, 1.0);
+      showFeedback('good', 'Tap the highlighted letter.');
+    }
   }
 
   function revealMissedAnswer() {
@@ -941,6 +1004,31 @@
       return;
     }
 
+    const vowelBtn = e.target.closest('[data-vowel]');
+    if (vowelBtn) {
+      const vCls = vowelBtn.dataset.vowel;
+      const mark = vowelBtn.dataset.vowelMark;
+      playAudio(`vow_${vCls}`, 1.0);
+      if (!state.stepSolved) {
+        if (state.typedAnswer.trim().length === 0) {
+          showFeedback('bad', 'Tap a letter first, then add a vowel mark.');
+          return;
+        }
+        vowelBtn.classList.remove('key-hint');
+        // Replace trailing vowel mark if one is already attached to the last letter
+        if (vowelClassOf(state.typedAnswer.slice(-1))) {
+          state.typedAnswer = state.typedAnswer.slice(0, -1) + mark;
+        } else {
+          state.typedAnswer += mark;
+        }
+        const inp = document.getElementById('type-input');
+        if (inp) inp.value = state.typedAnswer;
+        if (state.stepAttemptedWrong) clearFeedback();
+        document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
+      }
+      return;
+    }
+
     const keyBtn = e.target.closest('[data-key]');
     if (keyBtn) {
       const ch = keyBtn.dataset.key;
@@ -961,7 +1049,7 @@
       state.typedAnswer = state.typedAnswer.slice(0, -1);
       const inp = document.getElementById('type-input');
       if (inp) inp.value = state.typedAnswer;
-      document.getElementById('lesson-stage').querySelectorAll('.key-btn.key-hint').forEach((b) => b.classList.remove('key-hint'));
+      document.getElementById('lesson-stage').querySelectorAll('.key-hint').forEach((b) => b.classList.remove('key-hint'));
       if (state.stepAttemptedWrong) clearFeedback();
       document.getElementById('lesson-next-btn').disabled = state.typedAnswer.trim().length === 0;
       return;
@@ -1024,9 +1112,17 @@
 
     if ((step.type === 'mcq' || step.type === 'build' || step.type === 'type') && !state.stepSolved) {
       let isRight = false;
+      let missingVowelsOnly = false;
       if (step.type === 'mcq') isRight = state.mcqPick === step.answer;
       else if (step.type === 'build') isRight = state.buildChosen.map((c) => c.script).join(' ') === step.answerTokens.join(' ');
-      else if (step.type === 'type') isRight = stripVowels(state.typedAnswer) === stripVowels(step.targetConsonants);
+      else if (step.type === 'type') {
+        const typedTok = tokenizeWithVowels(state.typedAnswer);
+        const targetTok = tokenizeWithVowels(step.targetScript);
+        isRight = tokensEqual(typedTok, targetTok);
+        if (!isRight && stripVowels(state.typedAnswer) === stripVowels(step.targetConsonants)) {
+          missingVowelsOnly = true;
+        }
+      }
 
       if (isRight) {
         state.stepSolved = true;
@@ -1048,9 +1144,11 @@
 
       renderLessonStep(false);
       const nudge = step.type === 'type'
-        ? 'Not quite — keep tapping letters to hear them, try again, or tap Hint.'
+        ? (missingVowelsOnly
+            ? 'Right letters — now add the vowel mark (a, e, i, o) under the letter.'
+            : 'Not quite — tap letters to hear them, or tap Hint.')
         : step.type === 'build'
-          ? 'Not quite — tap words to hear them and adjust the order, or show meanings.'
+          ? 'Not quite — tap words to hear them, or show meanings.'
           : 'Not quite — try another choice.';
       showFeedback('bad', nudge);
       return;

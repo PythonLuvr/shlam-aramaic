@@ -609,12 +609,40 @@ h1, h2, h3 {
 }
 
 .key-btn:active { background: var(--sage-tint); border-color: var(--sage); }
-.key-btn.key-hint {
+.key-btn.key-hint, .vowel-btn.key-hint {
   background: var(--sage-tint);
   border-color: var(--sage);
-  box-shadow: 0 0 0 2px rgba(78, 110, 80, 0.22);
+  box-shadow: 0 0 0 2px rgba(78, 110, 80, 0.24);
 }
 .key-back { font-family: var(--font-sans); font-size: 0.9rem; padding: 0 0.75rem; color: var(--ink-soft); }
+
+.vowel-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.55rem;
+}
+
+.vowel-btn {
+  min-width: 52px;
+  height: 44px;
+  background: var(--sage-tint);
+  border: 1px solid rgba(78, 110, 80, 0.25);
+  border-radius: 8px;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0 0.55rem;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.vowel-btn:active { border-color: var(--sage); background: rgba(78, 110, 80, 0.18); }
+.vowel-btn .vb-mark { font-family: var(--font-hebrew); font-size: 1.45rem; line-height: 1; color: var(--ink); }
+.vowel-btn .vb-lbl { font-family: var(--font-sans); font-size: 0.78rem; font-weight: 600; color: var(--sage); }
 
 .step-sub-actions {
   display: flex;

@@ -17,38 +17,38 @@ window.ARAMAIC_UNITS = [
         steps: [
           {
             type: 'rule',
-            title: 'Right-to-Left & How Vowels Work',
-            body: 'Aramaic reads right to left. The big letters are consonants — tiny marks underneath add the vowel sounds (a, e, i, o, u). Without a dot inside, ב sounds like "v" (vine); with a dot בּ sounds like "b" (boy).',
+            title: 'Right to Left · Tap to Hear',
+            body: 'Big letters = consonants. Tiny marks underneath = vowels (a, e, i, o).',
             exampleScript: 'א  ב  ג  ד  ה  ו',
-            examplePhonetic: 'א holds a vowel · ב v/b · ג g · ד d · ה h · ו v/o/u',
+            examplePhonetic: 'א vowel · ב v/b · ג g · ד d · ה h · ו v/o',
             source: 'Bible_Aramaic_vpod.pdf, pp. 4–5'
           },
-          { type: 'trace', letter: 'א', name: 'Alef', sound: 'Holds a starting vowel (like "a" in AV)', hint: 'Silent by itself — it carries whatever vowel mark sits underneath it.' },
-          { type: 'trace', letter: 'ב', name: 'Bet', sound: '"v" as in vine (or "b" with a dot בּ)', hint: 'Top bar left-to-right, down the right side, wide bottom base.' },
-          { type: 'trace', letter: 'ה', name: 'He', sound: '"h" as in hay (silent at word end)', hint: 'Roof + right leg, then short detached left leg.' },
-          { type: 'trace', letter: 'ו', name: 'Vav', sound: '"v" (or vowel "o / u")', hint: 'Short top hook straight down — a single vertical stroke.' },
+          { type: 'trace', letter: 'א', name: 'Alef', sound: 'Carries a starting vowel (a, e, i)', hint: 'Silent alone — the mark under it makes the vowel.' },
+          { type: 'trace', letter: 'ב', name: 'Bet', sound: '"v" (vine) · "b" with dot בּ', hint: 'No dot = "v". Dot inside = "b".' },
+          { type: 'trace', letter: 'ה', name: 'He', sound: '"h" (hay)', hint: 'Roof + right leg, short detached left leg.' },
+          { type: 'trace', letter: 'ו', name: 'Vav', sound: '"v" · or vowel "o / u"', hint: 'One short hook straight down.' },
           {
             type: 'mcq',
-            prompt: 'Which letter makes the "h" sound?',
+            prompt: 'Which letter makes "h"?',
             options: ['ה ("h")', 'ב ("v / b")', 'ד ("d")', 'ו ("v / o / u")'],
             answer: 'ה ("h")'
           },
           {
             type: 'breakdown',
-            title: 'How your first word is built',
+            title: 'Father',
             script: 'אַב',
             phonetic: 'AV',
             english: 'Father',
             audioKey: 'av',
-            explanation: 'Read right to left: א holds the "a" mark underneath, and ב (no dot) makes "v". Put together: a + v = AV.',
+            explanation: 'a + v = AV · Right to left',
             parts: [
-              { char: 'אַ', sound: 'a', note: 'holds the "a" mark', key: 'א' },
+              { char: 'אַ', sound: 'a', note: 'letter + "a" mark', key: 'א' },
               { char: 'ב', sound: 'v', note: 'no dot = "v"', key: 'ב' }
             ]
           },
           {
             type: 'type',
-            prompt: 'Now spell "Father" (AV)',
+            prompt: 'Spell "Father" (AV)',
             english: 'Father',
             targetScript: 'אַב',
             targetConsonants: 'אב',
@@ -66,39 +66,39 @@ window.ARAMAIC_UNITS = [
         steps: [
           {
             type: 'rule',
-            title: 'The Throat "ch" & Tall "l"',
-            body: 'ח makes a breathy "ch" from the back of the throat (like Bach). ל makes "l" (lion) and is the tallest letter — it rises above the top line.',
+            title: 'Throat "ch" & Tall "l"',
+            body: 'ח = throat "ch" (Bach). ל = tall "l" (rises above the line).',
             exampleScript: 'ז  ח  ט  י  כ  ל',
-            examplePhonetic: 'ז z · ח ch · ט t · י y/i · כ k/ch · ל l',
+            examplePhonetic: 'ז z · ח ch · ט t · י y/i · כ k · ל l',
             source: 'Bible_Aramaic_vpod.pdf, p. 4'
           },
-          { type: 'trace', letter: 'ח', name: 'Chet', sound: '"ch" from the throat (like Bach)', hint: 'Like ה, but the left leg connects completely to the roof.' },
-          { type: 'trace', letter: 'י', name: 'Yod', sound: '"y" as in yes (or vowel "i")', hint: 'The smallest letter — hangs near the top line.' },
-          { type: 'trace', letter: 'ל', name: 'Lamed', sound: '"l" as in lion', hint: 'Tall neck rising above the line, curving down and left.' },
+          { type: 'trace', letter: 'ח', name: 'Chet', sound: '"ch" (Bach)', hint: 'Closed roof — both legs connect.' },
+          { type: 'trace', letter: 'י', name: 'Yod', sound: '"y" (yes) · or vowel "i"', hint: 'Tiny letter near the top line.' },
+          { type: 'trace', letter: 'ל', name: 'Lamed', sound: '"l" (lion)', hint: 'Tall neck rising above the top.' },
           {
             type: 'mcq',
-            prompt: 'Which letter sounds like "ch" in Bach?',
+            prompt: 'Which letter makes "ch" (Bach)?',
             options: ['ח ("ch")', 'ל ("l")', 'י ("y")', 'ז ("z")'],
             answer: 'ח ("ch")'
           },
           {
             type: 'breakdown',
-            title: 'How "God" is built',
+            title: 'God',
             script: 'אֱלָהָא',
             phonetic: 'e-la-HA',
             english: 'God / the God',
             audioKey: 'elaha',
-            explanation: 'Read right to left: e + la + ha. The final א is silent — it marks the "-a" ending that means "the" in Aramaic.',
+            explanation: 'e + la + ha = e-la-HA · Last א is silent',
             parts: [
-              { char: 'אֱ', sound: 'e', note: 'holds the "e" mark', key: 'א' },
+              { char: 'אֱ', sound: 'e', note: '"e" mark', key: 'א' },
               { char: 'לָ', sound: 'la', note: '"l" + "a"', key: 'ל' },
               { char: 'הָ', sound: 'ha', note: '"h" + "a"', key: 'ה' },
-              { char: 'א', sound: '—', note: 'silent "-a" ending', key: 'א' }
+              { char: 'א', sound: '—', note: 'silent ending', key: 'א' }
             ]
           },
           {
             type: 'type',
-            prompt: 'Now spell "God" (e-la-HA)',
+            prompt: 'Spell "God" (e-la-HA)',
             english: 'God / the God',
             targetScript: 'אֱלָהָא',
             targetConsonants: 'אלהא',
@@ -116,37 +116,37 @@ window.ARAMAIC_UNITS = [
         steps: [
           {
             type: 'rule',
-            title: 'End-of-Word Letter Shapes',
-            body: 'Five letters change shape at the very END of a word (same sound, different shape): כ→ך, מ→ם ("m"), נ→ן ("n"), פ→ף, צ→ץ.',
+            title: 'End-of-Word Shapes',
+            body: 'Same sound, new shape at the end of a word: מ→ם ("m"), נ→ן ("n").',
             exampleScript: 'מ → ם   ·   נ → ן',
-            examplePhonetic: 'מ / ם m · נ / ן n · ס s · ע holds a vowel · פ p/f',
+            examplePhonetic: 'מ/ם m · נ/ן n · ס s · ע vowel · פ p/f',
             source: 'Bible_Aramaic_vpod.pdf, p. 5'
           },
-          { type: 'trace', letter: 'מ', name: 'Mem', sound: '"m" as in man (final shape: ם)', hint: 'Rounded arch with a small opening at the bottom-left.' },
-          { type: 'trace', letter: 'נ', name: 'Nun', sound: '"n" as in no (final shape: ן)', hint: 'Narrow top, vertical right stroke, flat bottom foot.' },
-          { type: 'trace', letter: 'ע', name: 'Ayin', sound: 'Holds a vowel from the throat (like "i" in IM)', hint: 'Silent by itself like א, carrying whichever vowel mark sits underneath.' },
+          { type: 'trace', letter: 'מ', name: 'Mem', sound: '"m" (man) · end shape: ם', hint: 'Rounded arch, small bottom-left gap.' },
+          { type: 'trace', letter: 'נ', name: 'Nun', sound: '"n" (no) · end shape: ן', hint: 'Narrow top, straight down, flat foot.' },
+          { type: 'trace', letter: 'ע', name: 'Ayin', sound: 'Carries a vowel (like "i" in IM)', hint: 'Silent alone — carries the vowel mark underneath.' },
           {
             type: 'mcq',
-            prompt: 'Which shape does "m" (מ) take at the END of a word?',
+            prompt: 'End-of-word shape for "m" (מ)?',
             options: ['ם (Final "m")', 'ן (Final "n")', 'ך (Final "k")', 'ף (Final "f")'],
             answer: 'ם (Final "m")'
           },
           {
             type: 'breakdown',
-            title: 'How "With" is built',
+            title: 'With',
             script: 'עִם',
             phonetic: 'IM',
             english: 'With',
             audioKey: 'im',
-            explanation: 'Read right to left: ע holds the "i" dot underneath, and ם is the closed end-of-word shape for "m". Put together: i + m = IM.',
+            explanation: 'i + m = IM · Right to left',
             parts: [
-              { char: 'עִ', sound: 'i', note: 'holds the "i" dot', key: 'ע' },
+              { char: 'עִ', sound: 'i', note: '"i" dot underneath', key: 'ע' },
               { char: 'ם', sound: 'm', note: 'end-of-word "m"', key: 'ם' }
             ]
           },
           {
             type: 'type',
-            prompt: 'Now spell "With" (IM)',
+            prompt: 'Spell "With" (IM)',
             english: 'With',
             targetScript: 'עִם',
             targetConsonants: 'עם',
@@ -164,23 +164,23 @@ window.ARAMAIC_UNITS = [
         steps: [
           {
             type: 'rule',
-            title: '"sh" vs. "s" — Watch the Dot',
-            body: 'A dot on the RIGHT side of שׁ makes "sh" (shine). A dot on the LEFT side of שׂ makes "s" (sin).',
+            title: '"sh" vs. "s"',
+            body: 'Dot right שׁ = "sh" (shine). Dot left שׂ = "s" (sin).',
             exampleScript: 'צ  ק  ר  שׁ  ת',
             examplePhonetic: 'צ ts · ק k · ר r · שׁ sh · ת t',
             source: 'Bible_Aramaic_vpod.pdf, p. 4'
           },
-          { type: 'trace', letter: 'ש', name: 'Shin', sound: '"sh" as in shine (dot on right)', hint: 'Curved U-frame with a middle branch inside.' },
-          { type: 'trace', letter: 'ר', name: 'Resh', sound: '"r" as in run', hint: 'Smooth curved corner from top-left down the right.' },
-          { type: 'trace', letter: 'ת', name: 'Tav', sound: '"t" as in toy', hint: 'Roof + right leg + left leg with a tiny outward foot.' },
+          { type: 'trace', letter: 'ש', name: 'Shin', sound: '"sh" (shine)', hint: 'U-frame + middle branch.' },
+          { type: 'trace', letter: 'ר', name: 'Resh', sound: '"r" (run)', hint: 'One smooth curved corner.' },
+          { type: 'trace', letter: 'ת', name: 'Tav', sound: '"t" (toy)', hint: 'Roof + right leg + left leg with tiny foot.' },
           {
             type: 'breakdown',
-            title: 'How "Peace" is built',
+            title: 'Peace',
             script: 'שְׁלָם',
             phonetic: 'sh-LAM',
             english: 'Peace / well-being',
             audioKey: 'shlam',
-            explanation: 'Read right to left: שׁ ("sh") + לָ ("la") + ם (end-of-word "m") = sh-LAM.',
+            explanation: 'sh + la + m = sh-LAM · Right to left',
             parts: [
               { char: 'שְׁ', sound: 'sh', note: 'dot right = "sh"', key: 'ש' },
               { char: 'לָ', sound: 'la', note: '"l" + "a"', key: 'ל' },
@@ -189,7 +189,7 @@ window.ARAMAIC_UNITS = [
           },
           {
             type: 'type',
-            prompt: 'Now spell "Peace" (sh-LAM)',
+            prompt: 'Spell "Peace" (sh-LAM)',
             english: 'Peace / well-being',
             targetScript: 'שְׁלָם',
             targetConsonants: 'שלם',
@@ -199,7 +199,7 @@ window.ARAMAIC_UNITS = [
           },
           {
             type: 'speak',
-            prompt: 'Speak your greeting of peace aloud',
+            prompt: 'Speak aloud',
             script: 'שְׁלָם',
             phonetic: 'sh-LAM',
             english: 'Peace.',
