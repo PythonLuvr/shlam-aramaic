@@ -145,79 +145,76 @@ h1, h2, h3 {
   transition: width 0.25s ease;
 }
 
-/* Biblical Journey Stage Strip */
-.journey-strip {
+/* Continuous Vertical Biblical Journey */
+.journey-scroll {
   display: flex;
-  gap: 0.35rem;
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
-  margin-bottom: 1rem;
-  scrollbar-width: none;
+  flex-direction: column;
+  gap: 0.25rem;
 }
-.journey-strip::-webkit-scrollbar { display: none; }
 
-.era-chip {
-  flex-shrink: 0;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.35rem 0.72rem;
-  font-family: var(--font-sans);
-  font-size: 0.76rem;
-  color: var(--ink-soft);
-  cursor: pointer;
-  display: inline-flex;
+.era-section {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
+  padding-bottom: 0.75rem;
 }
 
-.era-chip.active {
-  background: var(--sage);
-  border-color: var(--sage);
-  color: #fdfcf8;
-}
-
-.era-chip.done:not(.active) {
-  border-color: var(--sage-light);
-  color: var(--sage);
-}
-
-/* Engraved Era Header */
-.era-scene {
-  text-align: center;
-  padding: 0.75rem 0 0.5rem;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 0.5rem;
-}
-
-.era-art {
-  max-width: 340px;
-  margin: 0 auto 0.25rem;
-  color: var(--sage);
-}
-
-.era-art svg {
+.era-hero {
   width: 100%;
-  height: auto;
+  text-align: center;
+  margin: 0.25rem 0 0.35rem;
+}
+
+.era-img-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.era-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   display: block;
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] .era-img-wrap {
+  border-radius: 14px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 85%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 85%, transparent 100%);
+  opacity: 0.88;
+}
+
+[data-theme="dark"] .era-img {
+  mix-blend-mode: normal;
+}
+
+.era-meta {
+  margin-top: -0.35rem;
+  position: relative;
+  z-index: 2;
+  padding: 0 0.5rem;
 }
 
 .era-label {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--sage);
   font-weight: 500;
-  margin-bottom: 0.15rem;
+  letter-spacing: 0.02em;
 }
 
-.era-scene h2 {
-  font-size: 1.35rem;
+.era-hero h2 {
+  font-size: 1.3rem;
   font-weight: 500;
+  margin-top: 0.1rem;
 }
 
-.era-scene p {
-  margin: 0.2rem 0 0;
-  font-size: 0.82rem;
+.era-hero p {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
   color: var(--ink-soft);
 }
 
@@ -226,7 +223,7 @@ h1, h2, h3 {
   position: relative;
   width: 100%;
   max-width: 360px;
-  margin: 0.75rem auto 1.25rem;
+  margin: 0.45rem auto 0.25rem;
 }
 
 .trail-svg {
@@ -240,7 +237,7 @@ h1, h2, h3 {
 .stone-row {
   position: relative;
   z-index: 2;
-  height: 112px;
+  height: 108px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -255,14 +252,14 @@ h1, h2, h3 {
 }
 
 .stone-btn {
-  width: 62px;
-  height: 62px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background: var(--white);
   border: 2px solid var(--border);
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 500;
   cursor: pointer;
   display: grid;
@@ -292,48 +289,42 @@ h1, h2, h3 {
 
 .stone-callout {
   position: absolute;
-  top: -26px;
+  top: -25px;
   background: var(--sage);
   color: #fdfcf8;
   font-size: 0.7rem;
   font-weight: 500;
-  padding: 0.15rem 0.55rem;
+  padding: 0.14rem 0.55rem;
   border-radius: 999px;
   white-space: nowrap;
 }
 
 .stone-caption {
-  margin-top: 0.45rem;
-  font-size: 0.82rem;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
   font-weight: 500;
   color: var(--ink);
   text-align: center;
-  max-width: 170px;
+  max-width: 175px;
   line-height: 1.25;
 }
 
-.trail-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--border);
+.era-connector {
+  width: 2px;
+  height: 36px;
+  margin: 0 auto;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--border) 0,
+    var(--border) 5px,
+    transparent 5px,
+    transparent 11px
+  );
 }
 
-.trail-nav-btn {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 500;
-  padding: 0.45rem 0.85rem;
-  border-radius: 8px;
-  cursor: pointer;
+.era-connector.done {
+  background: var(--sage);
 }
-
-.trail-nav-btn:hover { border-color: var(--sage); color: var(--sage); }
-.trail-nav-btn:disabled { opacity: 0.3; pointer-events: none; }
 
 /* Full-screen Lesson (Open Book Page, No Nested Boxes) */
 .lesson-overlay {

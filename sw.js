@@ -1,15 +1,15 @@
-const CACHE_NAME = 'shlam-aramaic-v6';
+const CACHE_NAME = 'shlam-aramaic-v7';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=6',
-  './app.js?v=6',
+  './styles.css?v=7',
+  './app.js?v=7',
   './manifest.json',
-  './data/journey_art.js?v=6',
-  './data/lessons.js?v=6',
-  './data/prayers.js?v=6',
-  './data/vocab.js?v=6',
-  './data/script_guide.js?v=6'
+  './data/journey_art.js?v=7',
+  './data/lessons.js?v=7',
+  './data/prayers.js?v=7',
+  './data/vocab.js?v=7',
+  './data/script_guide.js?v=7'
 ];
 
 self.addEventListener('install', (event) => {
@@ -30,8 +30,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET') return;
 
-  // Audio clips: cache-first for instant offline playback
-  if (url.pathname.includes('/audio/')) {
+  // Audio & era illustrations: cache-first for instant offline playback
+  if (url.pathname.includes('/audio/') || url.pathname.includes('/images/')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
