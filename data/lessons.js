@@ -339,16 +339,16 @@ window.ARAMAIC_UNITS = [
       {
         id: 'u1-l2',
         kind: 'new',
-        title: 'Father, Lord, Heaven & Peace',
-        subtitle: '4 core prayer nouns',
+        title: 'Calling on God',
+        subtitle: 'Abba, Lord, Heaven & Peace',
         steps: [
-          { type: 'intro', script: 'אַב', phonetic: 'AV', english: 'Father', note: 'Glossary p. 54.', audioKey: 'av' },
-          { type: 'intro', script: 'מָרֵא', phonetic: 'ma-RE', english: 'Lord / Master', note: 'Glossary p. 56 (Daniel 2:47).', audioKey: 'mare' },
-          { type: 'intro', script: 'שְׁמַיָּא', phonetic: 'sh-may-YA', english: 'Heaven / the heavens', note: 'Always plural in Aramaic (Dan 2:18).', audioKey: 'shmayya' },
-          { type: 'intro', script: 'שְׁלָם', phonetic: 'sh-LAM', english: 'Peace / well-being', note: 'Compare Hebrew Shalom (o → a shift, p. 9).', audioKey: 'shlam' },
+          { type: 'intro', script: 'אַבָּא', phonetic: 'ab-BA', english: 'Father (to God)', note: 'Mark 14:36 · Romans 8:15.', audioKey: 'abba' },
+          { type: 'intro', script: 'מָרֵא', phonetic: 'ma-RE', english: 'Lord / Master', note: 'Daniel 2:47 · 5:23.', audioKey: 'mare' },
+          { type: 'intro', script: 'שְׁמַיָּא', phonetic: 'sh-may-YA', english: 'Heaven / the heavens', note: 'Daniel 2:18.', audioKey: 'shmayya' },
+          { type: 'intro', script: 'שְׁלָם', phonetic: 'sh-LAM', english: 'Peace / well-being', note: 'Daniel 4:1 · 6:26.', audioKey: 'shlam' },
           {
             type: 'type',
-            prompt: 'Type "Lord" (ma-RE)',
+            prompt: 'Spell "Lord" (ma-RE)',
             english: 'Lord / Master',
             targetScript: 'מָרֵא',
             targetConsonants: 'מרא',
@@ -365,7 +365,7 @@ window.ARAMAIC_UNITS = [
               { script: 'מָרֵא', phonetic: 'ma-RE' },
               { script: 'שְׁמַיָּא', phonetic: 'sh-may-YA' },
               { script: 'שְׁלָם', phonetic: 'sh-LAM' },
-              { script: 'אַב', phonetic: 'AV' }
+              { script: 'אַבָּא', phonetic: 'ab-BA' }
             ],
             fullScript: 'מָרֵא שְׁמַיָּא',
             fullPhonetic: 'ma-RE sh-may-YA',
@@ -373,7 +373,7 @@ window.ARAMAIC_UNITS = [
           },
           {
             type: 'speak',
-            prompt: 'Speak this aloud',
+            prompt: 'Speak aloud',
             script: 'אֱלָהּ שְׁמַיָּא',
             phonetic: 'e-LAH sh-may-YA',
             english: 'God of heaven.',

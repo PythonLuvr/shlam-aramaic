@@ -943,6 +943,14 @@ h1, h2, h3 {
   color: var(--sage);
 }
 
+.ctx-use {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  max-width: 340px;
+  margin: 0.25rem auto 0.15rem;
+  line-height: 1.4;
+}
+
 /* Lesson Footer */
 .lesson-footer {
   max-width: 560px;
