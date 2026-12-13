@@ -1,0 +1,16 @@
+{
+  "name": "Shlam — Biblical Aramaic Prayer & Study",
+  "short_name": "Shlam",
+  "description": "Learn Biblical Aramaic & Peshitta prayers for speaking aloud, grounded strictly in verified Masoretic & Syriac sources.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#4e6e50",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%234e6e50'/><text x='96' y='124' font-size='78' text-anchor='middle' fill='%23fdfcf8' font-family='serif'>שׁ</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Do not commit copyrighted third-party PDFs or raw extraction scratch files
+sources/
+extracted/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
