@@ -1598,15 +1598,21 @@
 
     if ((step.type === 'mcq' || step.type === 'build' || step.type === 'type') && !state.stepSolved) {
       let isRight = false;
-      let missingVowelsOnly = false;
+      let wrongVowelOnly = false;
       if (step.type === 'mcq') isRight = state.mcqPick === step.answer;
       else if (step.type === 'build') isRight = state.buildChosen.map((c) => c.script).join(' ') === step.answerTokens.join(' ');
       else if (step.type === 'type') {
         const typedTok = tokenizeWithVowels(state.typedAnswer);
         const targetTok = tokenizeWithVowels(step.targetScript);
-        isRight = tokensEqual(typedTok, targetTok);
-        if (!isRight && stripVowels(state.typedAnswer) === stripVowels(step.targetConsonants)) {
-          missingVowelsOnly = true;
+        const typedHasVowel = typedTok.some((t) => t.type === 'vowel');
+        const consonantsMatch = stripVowels(state.typedAnswer) === stripVowels(step.targetConsonants);
+        if (tokensEqual(typedTok, targetTok)) {
+          isRight = true;
+        } else if (!typedHasVowel && consonantsMatch) {
+          // Consonants-only (e.g. Gboard Hebrew or skipping optional vowel marks) counts as correct
+          isRight = true;
+        } else if (typedHasVowel && consonantsMatch) {
+          wrongVowelOnly = true;
         }
       }
 
@@ -1630,8 +1636,8 @@
 
       renderLessonStep(false);
       const nudge = step.type === 'type'
-        ? (missingVowelsOnly
-            ? 'Right letters — now add the vowel mark (a, e, i, o) under the letter.'
+        ? (wrongVowelOnly
+            ? 'Right letters — check the vowel mark you added (or skip vowels).'
             : 'Not quite — tap letters to hear them, or tap Hint.')
         : step.type === 'build'
           ? 'Not quite — tap words to hear them, or show meanings.'
