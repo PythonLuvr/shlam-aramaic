@@ -1,5 +1,5 @@
-// Shlam v2 — Duolingo-style Guided Biblical Aramaic & Prayer PWA
-// Clean vanilla JS controller with pre-rendered MP3 audio + 0.75x slow playback
+// Shlam v4 — Calm Editorial Biblical Aramaic & Prayer PWA
+// Warm neural audio (he-IL-AvriNeural) + real human CC0 recitation for Abun d-bashmayo
 
 (function () {
   'use strict';
@@ -12,20 +12,27 @@
   const completedLessons = new Set(loadJSON(PROGRESS_KEY, []));
   let srs = loadJSON(SRS_KEY, {});
 
+  const SVG = {
+    sun: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+  };
+
   const state = {
     tab: 'learn',
-    openUnitId: null, // All units collapsed by default; tap a unit to expand its lessons
+    openUnitId: null,
     selectedPrayerId: window.ARAMAIC_PRAYERS[0].id,
     deck: 'prayer',
     currentCard: null,
     cardRevealed: false,
     guideTab: 'alphabet',
-    // Active lesson state
     activeLesson: null,
     stepIndex: 0,
     stepChecked: false,
     mcqPick: null,
-    buildChosen: [], // array of { poolIdx, script, phonetic }
+    buildChosen: [],
     typedAnswer: '',
   };
 
@@ -43,10 +50,10 @@
     try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
   }
 
-  // ==================== PREFS (THEME + PHONETICS) ====================
+  // ==================== PREFS ====================
   function applyPrefs() {
     document.documentElement.dataset.theme = prefs.theme;
-    document.getElementById('btn-theme').textContent = prefs.theme === 'dark' ? '☀' : '☾';
+    document.getElementById('btn-theme').innerHTML = prefs.theme === 'dark' ? SVG.sun : SVG.moon;
     document.getElementById('btn-phonetics').classList.toggle('active', prefs.phonetics);
     saveJSON(PREFS_KEY, prefs);
   }
@@ -63,13 +70,10 @@
     if (state.activeLesson) renderLessonStep();
   });
 
-  // ==================== AUDIO PLAYBACK (1.0x & 0.75x) ====================
+  // ==================== AUDIO ====================
   function playAudio(audioKey, rate = 1.0, btnEl = null) {
     if (!audioKey) return;
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio = null;
-    }
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
     document.querySelectorAll('.btn-audio.playing').forEach((b) => b.classList.remove('playing'));
 
     const audio = new Audio(`audio/${audioKey}.mp3`);
@@ -86,7 +90,7 @@
     const cls = small ? 'btn-audio btn-audio-sm' : 'btn-audio';
     return `
       <div class="audio-row" ${small ? 'style="margin:0;"' : ''}>
-        <button class="${cls}" data-play="${audioKey}" data-rate="1">▶ Listen</button>
+        <button class="${cls}" data-play="${audioKey}" data-rate="1">${SVG.play} Listen</button>
         <button class="${cls}" data-play="${audioKey}" data-rate="0.75">0.75×</button>
       </div>`;
   }
@@ -109,14 +113,14 @@
     btn.addEventListener('click', () => setTab(btn.dataset.tab));
   });
 
-  // ==================== LEARN PATH (COLLAPSIBLE UNITS) ====================
+  // ==================== LEARN PATH (COLLAPSIBLE) ====================
   function renderLearnPath() {
     const allLessons = window.ARAMAIC_UNITS.flatMap((u) => u.lessons);
     const doneCount = allLessons.filter((l) => completedLessons.has(l.id)).length;
     const pct = allLessons.length ? Math.round((doneCount / allLessons.length) * 100) : 0;
 
     document.getElementById('path-progress-label').textContent =
-      `${doneCount} of ${allLessons.length} lessons complete`;
+      `${doneCount} of ${allLessons.length} lessons completed`;
     document.getElementById('path-bar-fill').style.width = `${pct}%`;
 
     const nextLesson = allLessons.find((l) => !completedLessons.has(l.id));
@@ -134,14 +138,16 @@
       banner.className = 'unit-banner' + (isOpen ? ' open' : '');
       banner.setAttribute('aria-expanded', String(isOpen));
       banner.innerHTML = `
-        <div>
-          <div class="unit-kicker">Unit ${unit.number}</div>
-          <h2>${esc(unit.title)}</h2>
-          <p>${esc(unit.subtitle)}</p>
+        <div class="unit-banner-left">
+          <span class="unit-num">${String(unit.number).padStart(2, '0')}</span>
+          <div>
+            <h2>${esc(unit.title)}</h2>
+            <p>${esc(unit.subtitle)}</p>
+          </div>
         </div>
         <div class="unit-banner-right">
-          <span class="unit-count">${unitDone}/${unit.lessons.length}</span>
-          <span class="unit-chev">▾</span>
+          <span>${unitDone}/${unit.lessons.length}</span>
+          <span class="unit-chev">${SVG.chev}</span>
         </div>`;
       banner.addEventListener('click', () => {
         state.openUnitId = isOpen ? null : unit.id;
@@ -159,13 +165,13 @@
           btn.className = 'lesson-node' + (isDone ? ' done' : '') + (isNext ? ' next-up' : '');
           btn.innerHTML = `
             <div class="lesson-node-left">
-              <span class="node-dot">${isDone ? '✓' : idx + 1}</span>
+              <span class="node-dot">${isDone ? SVG.check : idx + 1}</span>
               <div>
                 <span class="node-title">${esc(lesson.title)}</span>
                 <span class="node-sub">${esc(lesson.subtitle)}</span>
               </div>
             </div>
-            <span class="node-go">${isDone ? 'Practice' : isNext ? 'Start →' : 'Open'}</span>`;
+            <span class="node-go">${isDone ? 'Review' : 'Begin'}</span>`;
           btn.addEventListener('click', () => startLesson(lesson));
           list.appendChild(btn);
         });
@@ -196,7 +202,6 @@
   }
 
   function stripVowels(str) {
-    // Strip Hebrew/Aramaic niqqud & cantillation marks (U+0591-U+05C7) and spaces/punctuation
     return String(str || '').replace(/[\u0591-\u05C7\s\-־]/g, '');
   }
 
@@ -208,16 +213,16 @@
     canvas.height = 220 * dpr;
     const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
-    ctx.lineWidth = 7;
+    ctx.lineWidth = 6;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--sage').trim() || '#4e6e50';
 
     let drawing = false;
-    function getPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    }
+    const getPos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
     canvas.addEventListener('pointerdown', (e) => {
       drawing = true;
       canvas.setPointerCapture(e.pointerId);
@@ -236,11 +241,7 @@
     canvas.addEventListener('pointercancel', stop);
 
     const clearBtn = document.getElementById('trace-clear');
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        ctx.clearRect(0, 0, 220, 220);
-      });
-    }
+    if (clearBtn) clearBtn.addEventListener('click', () => ctx.clearRect(0, 0, 220, 220));
   }
 
   function renderLessonStep() {
@@ -251,8 +252,7 @@
     const isComplete = state.stepIndex >= total;
     const fillPct = Math.round((Math.min(state.stepIndex, total) / total) * 100);
     document.getElementById('lesson-progress-fill').style.width = `${fillPct}%`;
-    document.getElementById('lesson-step-count').textContent =
-      isComplete ? 'Done' : `${state.stepIndex + 1}/${total}`;
+    document.getElementById('lesson-step-count').textContent = isComplete ? '' : `${state.stepIndex + 1} / ${total}`;
 
     const stage = document.getElementById('lesson-stage');
     const fb = document.getElementById('lesson-feedback');
@@ -264,13 +264,12 @@
       completedLessons.add(lesson.id);
       saveJSON(PROGRESS_KEY, Array.from(completedLessons));
       stage.innerHTML = `
-        <div class="lesson-card">
-          <span class="step-label">Lesson Complete</span>
-          <div class="big-script script-hebrew" dir="rtl">שְׁלָם</div>
-          <h2 class="big-english">${esc(lesson.title)}</h2>
-          <p class="muted-sm">Well done. These letters, words, and patterns are now part of your foundation.</p>
+        <div class="open-card">
+          <div class="display-script script-hebrew" dir="rtl">שְׁלָם</div>
+          <h2 class="display-english">${esc(lesson.title)}</h2>
+          <p class="meta-line">Lesson complete.</p>
         </div>`;
-      nextBtn.textContent = 'Back to Path';
+      nextBtn.textContent = 'Return to lessons';
       nextBtn.disabled = false;
       return;
     }
@@ -280,29 +279,27 @@
 
     if (step.type === 'rule') {
       stage.innerHTML = `
-        <div class="lesson-card">
-          <span class="step-label">Language Structure</span>
+        <div class="open-card">
           <h2 class="step-prompt">${esc(step.title)}</h2>
-          <p>${esc(step.body)}</p>
-          <div class="rule-box">
-            <div class="big-script ${scriptCls}" style="font-size:1.65rem;" dir="rtl">${esc(step.exampleScript)}</div>
-            ${prefs.phonetics ? `<div class="big-phonetic" style="font-size:0.86rem;">${esc(step.examplePhonetic)}</div>` : ''}
+          <p style="margin:0;">${esc(step.body)}</p>
+          <div class="rule-example">
+            <div class="display-script ${scriptCls}" style="font-size:1.75rem;" dir="rtl">${esc(step.exampleScript)}</div>
+            ${prefs.phonetics ? `<div class="display-phonetic" style="font-size:0.9rem;">${esc(step.examplePhonetic)}</div>` : ''}
           </div>
-          <p class="muted-xs">Source: ${esc(step.source)}</p>
+          <p class="footnote">${esc(step.source)}</p>
         </div>`;
       nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
     } else if (step.type === 'trace') {
       stage.innerHTML = `
-        <div class="lesson-card">
-          <span class="step-label">Write the Letter</span>
-          <h2 class="step-prompt">${esc(step.name)} — ${esc(step.sound)}</h2>
+        <div class="open-card">
+          <h2 class="step-prompt">${esc(step.name)} · ${esc(step.sound)}</h2>
           <div class="trace-wrap">
             <div class="trace-guide" dir="rtl">${esc(step.letter)}</div>
             <canvas id="trace-canvas" class="trace-canvas"></canvas>
           </div>
-          <p class="muted-xs">${esc(step.hint || 'Trace the letter with your finger or mouse.')}</p>
-          <button id="trace-clear" class="btn-ghost" style="margin-top:0.4rem;">Clear &amp; trace again</button>
+          <p class="footnote">${esc(step.hint || 'Trace the letter.')}</p>
+          <button id="trace-clear" class="link-btn" style="margin-top:0.5rem;">Clear</button>
         </div>`;
       initTraceCanvas();
       nextBtn.textContent = 'Continue';
@@ -313,14 +310,12 @@
       ).join('') + `<button class="key-btn key-back" data-key-back ${state.stepChecked ? 'disabled' : ''}>⌫</button>`;
 
       stage.innerHTML = `
-        <div class="lesson-card">
-          <span class="step-label">Type in Aramaic</span>
+        <div class="open-card">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          ${prefs.phonetics ? `<div class="big-phonetic">${esc(step.phonetic)}</div>` : ''}
+          ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
           <input id="type-input" class="type-input" dir="rtl" lang="arc" autocomplete="off" spellcheck="false"
-                 placeholder="Tap keys below or use Hebrew keyboard"
-                 value="${esc(state.typedAnswer)}" ${state.stepChecked ? 'disabled' : ''}>
+                 placeholder="Type here" value="${esc(state.typedAnswer)}" ${state.stepChecked ? 'disabled' : ''}>
           <div class="keypad">${keysHTML}</div>
         </div>`;
       const inp = document.getElementById('type-input');
@@ -334,13 +329,12 @@
       nextBtn.disabled = !state.stepChecked && state.typedAnswer.trim().length === 0;
     } else if (step.type === 'intro') {
       stage.innerHTML = `
-        <div class="lesson-card">
-          <span class="step-label">New Word</span>
-          <div class="big-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>
-          ${prefs.phonetics ? `<div class="big-phonetic">${esc(step.phonetic)}</div>` : ''}
+        <div class="open-card">
+          <div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>
+          ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
-          <div class="big-english">${esc(step.english)}</div>
-          <p class="muted-sm">${esc(step.note || '')}</p>
+          <div class="display-english">${esc(step.english)}</div>
+          <p class="footnote">${esc(step.note || '')}</p>
         </div>`;
       nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
@@ -357,11 +351,10 @@
       }).join('');
 
       stage.innerHTML = `
-        <div class="lesson-card">
-          <span class="step-label">Quick Check</span>
+        <div class="open-card">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          ${step.script ? `<div class="big-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>` : ''}
-          ${step.phonetic && prefs.phonetics ? `<div class="big-phonetic">${esc(step.phonetic)}</div>` : ''}
+          ${step.script ? `<div class="display-script ${scriptCls}" dir="rtl">${esc(step.script)}</div>` : ''}
+          ${step.phonetic && prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
           ${audioButtonsHTML(step.audioKey)}
           <div class="mcq-list">${opts}</div>
         </div>`;
@@ -375,7 +368,7 @@
               <span class="t-scr">${esc(c.script)}</span>
               ${prefs.phonetics ? `<span class="t-ph">${esc(c.phonetic)}</span>` : ''}
             </button>`).join('')
-        : `<span class="muted-sm" style="direction:ltr;align-self:center;">Tap words below in order</span>`;
+        : `<span class="meta-line" style="direction:ltr;align-self:center;">Select words in order</span>`;
 
       const poolHTML = step.pool.map((tok, idx) => `
         <button class="token-btn ${usedSet.has(idx) ? 'used' : ''}" data-add-pool="${idx}">
@@ -384,10 +377,9 @@
         </button>`).join('');
 
       stage.innerHTML = `
-        <div class="lesson-card">
-          <span class="step-label">Build the Sentence</span>
+        <div class="open-card">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          <p class="muted-xs">${esc(step.hint || '')}</p>
+          <p class="footnote">${esc(step.hint || '')}</p>
           <div class="build-slots">${slotsHTML}</div>
           <div class="build-pool">${poolHTML}</div>
           ${state.stepChecked ? audioButtonsHTML(step.audioKey) : ''}
@@ -396,19 +388,18 @@
       nextBtn.disabled = !state.stepChecked && state.buildChosen.length === 0;
     } else if (step.type === 'speak') {
       stage.innerHTML = `
-        <div class="lesson-card">
-          <span class="step-label">Speak Aloud</span>
+        <div class="open-card">
           <h2 class="step-prompt">${esc(step.prompt)}</h2>
-          <div class="big-script ${scriptCls}" style="font-size:2rem;" dir="rtl">${esc(step.script)}</div>
-          ${prefs.phonetics ? `<div class="big-phonetic">${esc(step.phonetic)}</div>` : ''}
-          <div class="big-english">${esc(step.english)}</div>
+          <div class="display-script ${scriptCls}" style="font-size:2.15rem;" dir="rtl">${esc(step.script)}</div>
+          ${prefs.phonetics ? `<div class="display-phonetic">${esc(step.phonetic)}</div>` : ''}
+          <div class="display-english">${esc(step.english)}</div>
           ${audioButtonsHTML(step.audioKey)}
-          <div style="margin-top:0.75rem;">
-            <button id="speak-mic-btn" class="btn-ghost">Record yourself to listen back</button>
+          <div style="margin-top:0.85rem;">
+            <button id="speak-mic-btn" class="link-btn">Record yourself</button>
             <div id="speak-audio-slot"></div>
           </div>
         </div>`;
-      nextBtn.textContent = 'I Spoke It Aloud →';
+      nextBtn.textContent = 'Continue';
       nextBtn.disabled = false;
       const micBtn = document.getElementById('speak-mic-btn');
       if (micBtn) micBtn.addEventListener('click', () => recordVoice(micBtn, document.getElementById('speak-audio-slot')));
@@ -417,10 +408,8 @@
 
   document.getElementById('lesson-stage').addEventListener('click', (e) => {
     const playBtn = e.target.closest('[data-play]');
-    if (playBtn) {
-      playAudio(playBtn.dataset.play, Number(playBtn.dataset.rate || 1), playBtn);
-      return;
-    }
+    if (playBtn) { playAudio(playBtn.dataset.play, Number(playBtn.dataset.rate || 1), playBtn); return; }
+
     const keyBtn = e.target.closest('[data-key]');
     if (keyBtn && !state.stepChecked) {
       state.typedAnswer += keyBtn.dataset.key;
@@ -437,11 +426,8 @@
       return;
     }
     const mcqBtn = e.target.closest('[data-mcq]');
-    if (mcqBtn && !state.stepChecked) {
-      state.mcqPick = mcqBtn.dataset.mcq;
-      renderLessonStep();
-      return;
-    }
+    if (mcqBtn && !state.stepChecked) { state.mcqPick = mcqBtn.dataset.mcq; renderLessonStep(); return; }
+
     const addBtn = e.target.closest('[data-add-pool]');
     if (addBtn && !state.stepChecked) {
       const idx = Number(addBtn.dataset.addPool);
@@ -460,33 +446,23 @@
   document.getElementById('lesson-next-btn').addEventListener('click', () => {
     const lesson = state.activeLesson;
     if (!lesson) return;
-    if (state.stepIndex >= lesson.steps.length) {
-      closeLesson();
-      return;
-    }
+    if (state.stepIndex >= lesson.steps.length) { closeLesson(); return; }
+
     const step = lesson.steps[state.stepIndex];
     const fb = document.getElementById('lesson-feedback');
 
     if ((step.type === 'mcq' || step.type === 'build' || step.type === 'type') && !state.stepChecked) {
       state.stepChecked = true;
       let isRight = false;
-      if (step.type === 'mcq') {
-        isRight = state.mcqPick === step.answer;
-      } else if (step.type === 'build') {
-        const built = state.buildChosen.map((c) => c.script).join(' ');
-        isRight = built === step.answerTokens.join(' ');
-      } else if (step.type === 'type') {
-        isRight = stripVowels(state.typedAnswer) === stripVowels(step.targetConsonants);
-      }
+      if (step.type === 'mcq') isRight = state.mcqPick === step.answer;
+      else if (step.type === 'build') isRight = state.buildChosen.map((c) => c.script).join(' ') === step.answerTokens.join(' ');
+      else if (step.type === 'type') isRight = stripVowels(state.typedAnswer) === stripVowels(step.targetConsonants);
+
       renderLessonStep();
       fb.className = 'lesson-feedback ' + (isRight ? 'good' : 'bad');
       fb.textContent = isRight
-        ? (step.type === 'type' ? `Correct! ${step.targetScript} (${step.phonetic})` : 'Correct!')
-        : (step.type === 'mcq'
-            ? `Answer: ${step.answer}`
-            : step.type === 'type'
-              ? `Spelling: ${step.targetScript} (${step.targetConsonants})`
-              : `Answer: ${step.fullScript} (${step.fullPhonetic})`);
+        ? (step.type === 'type' ? `Correct — ${step.targetScript}` : 'Correct')
+        : (step.type === 'mcq' ? `Answer: ${step.answer}` : step.type === 'type' ? `Spelling: ${step.targetScript}` : `${step.fullScript} (${step.fullPhonetic})`);
       if (step.audioKey) playAudio(step.audioKey, 1.0);
       return;
     }
@@ -503,21 +479,17 @@
 
   async function recordVoice(btn, slot) {
     if (activeRecorder && activeRecorder.state === 'recording') {
-      activeRecorder.stop();
-      activeRecorder = null;
-      btn.textContent = 'Record again';
-      return;
+      activeRecorder.stop(); activeRecorder = null; btn.textContent = 'Record again'; return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert('Microphone requires HTTPS or localhost.');
-      return;
+      alert('Microphone requires HTTPS or localhost.'); return;
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const chunks = [];
       const rec = new MediaRecorder(stream);
       activeRecorder = rec;
-      btn.textContent = 'Stop recording...';
+      btn.textContent = 'Stop recording';
       rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       rec.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
@@ -526,16 +498,14 @@
         btn.textContent = 'Record again';
       };
       rec.start();
-    } catch {
-      alert('Microphone permission denied.');
-    }
+    } catch { alert('Microphone permission denied.'); }
   }
 
   // ==================== PRAY TAB ====================
   function renderPrayer() {
     const pills = document.getElementById('pray-pills');
     pills.innerHTML = window.ARAMAIC_PRAYERS.map((p) =>
-      `<button class="pill ${p.id === state.selectedPrayerId ? 'active' : ''}" data-pray-id="${p.id}">${esc(p.title)}</button>`
+      `<button class="seg-btn ${p.id === state.selectedPrayerId ? 'active' : ''}" data-pray-id="${p.id}">${esc(p.title)}</button>`
     ).join('');
 
     const prayer = window.ARAMAIC_PRAYERS.find((p) => p.id === state.selectedPrayerId);
@@ -543,7 +513,19 @@
 
     document.getElementById('pray-title').textContent = prayer.title;
     document.getElementById('pray-ref').textContent = `${prayer.reference} · ${prayer.tradition}`;
-    document.getElementById('pray-source').textContent = 'Source: ' + prayer.source;
+    document.getElementById('pray-source').textContent = prayer.source;
+
+    // Real human public-domain recitation for The Lord's Prayer (Abun d-bashmayo)
+    const humanWrap = document.getElementById('human-audio-wrap');
+    if (prayer.id === 'matt-6-9-13') {
+      humanWrap.classList.remove('hidden');
+      humanWrap.innerHTML = `
+        <div class="meta-line">Human recitation · Western Syriac Rite (Public Domain, Wikimedia Commons)</div>
+        <audio controls preload="none" src="audio/human_abun_dbashmayo.mp3"></audio>`;
+    } else {
+      humanWrap.classList.add('hidden');
+      humanWrap.innerHTML = '';
+    }
 
     const scriptCls = prayer.scriptType === 'syriac' ? 'script-syriac' : 'script-hebrew';
     const linesEl = document.getElementById('pray-lines');
@@ -555,7 +537,7 @@
       div.className = 'pray-line';
       div.innerHTML = `
         <div class="pray-line-top">
-          <span class="muted-xs">${esc(line.ref)}</span>
+          <span class="meta-line">${esc(line.ref)}</span>
           ${audioButtonsHTML(audioKey, true)}
         </div>
         <div class="word-flow"></div>
@@ -588,7 +570,7 @@
 
   function openWordSheet(word, scriptCls) {
     const sc = document.getElementById('ws-script');
-    sc.className = 'big-script ' + scriptCls;
+    sc.className = 'display-script ' + scriptCls;
     sc.textContent = word.script;
     document.getElementById('ws-phonetic').textContent = word.phonetic;
     document.getElementById('ws-meaning').textContent = word.meaning;
@@ -597,14 +579,10 @@
     document.getElementById('word-sheet').classList.remove('hidden');
   }
 
-  document.getElementById('close-word-sheet').addEventListener('click', () => {
-    document.getElementById('word-sheet').classList.add('hidden');
-  });
-  document.getElementById('word-sheet').addEventListener('click', (e) => {
-    if (e.target.id === 'word-sheet') e.target.classList.add('hidden');
-  });
+  document.getElementById('close-word-sheet').addEventListener('click', () => document.getElementById('word-sheet').classList.add('hidden'));
+  document.getElementById('word-sheet').addEventListener('click', (e) => { if (e.target.id === 'word-sheet') e.target.classList.add('hidden'); });
 
-  // ==================== REVIEW TAB (SRS) ====================
+  // ==================== REVIEW TAB ====================
   function getDeck() {
     return state.deck === 'prayer'
       ? window.ARAMAIC_VOCAB.filter((w) => w.deck === 'prayer')
@@ -616,14 +594,13 @@
     const now = Date.now();
     const due = deck.filter((c) => !srs[c.id] || srs[c.id].nextDue <= now);
     const mastered = deck.filter((c) => srs[c.id] && srs[c.id].interval >= 4).length;
-    document.getElementById('review-stat').textContent = `Due ${due.length} · Mastered ${mastered}`;
+    document.getElementById('review-stat').textContent = `${due.length} due · ${mastered} mastered`;
 
     due.sort((a, b) => (srs[a.id]?.nextDue || 0) - (srs[b.id]?.nextDue || 0));
     state.currentCard = due[0] || deck[Math.floor(Math.random() * deck.length)];
     state.cardRevealed = false;
     const c = state.currentCard;
 
-    document.getElementById('fc-tag').textContent = c.deck === 'prayer' ? 'Prayer Core' : 'Full Glossary';
     document.getElementById('fc-aramaic').textContent = c.aramaic;
     document.getElementById('fc-phonetic').textContent = c.phonetic;
     document.getElementById('fc-english').textContent = c.english;
@@ -646,9 +623,9 @@
   document.getElementById('flashcard').addEventListener('click', revealCard);
   document.getElementById('fc-reveal-btn').addEventListener('click', revealCard);
 
-  document.querySelectorAll('#tab-review .pill').forEach((p) => {
+  document.querySelectorAll('#tab-review .seg-btn').forEach((p) => {
     p.addEventListener('click', () => {
-      document.querySelectorAll('#tab-review .pill').forEach((x) => x.classList.remove('active'));
+      document.querySelectorAll('#tab-review .seg-btn').forEach((x) => x.classList.remove('active'));
       p.classList.add('active');
       state.deck = p.dataset.deck;
       renderFlashcard();
@@ -671,8 +648,7 @@
   document.getElementById('export-progress').addEventListener('click', () => {
     const payload = { lessons: Array.from(completedLessons), srs };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = 'shlam-progress.json'; a.click();
+    const a = document.createElement('a'); a.href = url; a.download = 'shlam-progress.json'; a.click();
     URL.revokeObjectURL(url);
   });
 
@@ -682,11 +658,7 @@
     r.onload = () => {
       try {
         const d = JSON.parse(r.result);
-        if (Array.isArray(d.lessons)) {
-          completedLessons.clear();
-          d.lessons.forEach((id) => completedLessons.add(id));
-          saveJSON(PROGRESS_KEY, Array.from(completedLessons));
-        }
+        if (Array.isArray(d.lessons)) { completedLessons.clear(); d.lessons.forEach((id) => completedLessons.add(id)); saveJSON(PROGRESS_KEY, Array.from(completedLessons)); }
         if (d.srs) { srs = d.srs; saveJSON(SRS_KEY, srs); }
         renderLearnPath(); renderFlashcard();
       } catch { alert('Invalid progress file.'); }
@@ -695,14 +667,14 @@
   });
 
   document.getElementById('reset-progress').addEventListener('click', () => {
-    if (confirm('Reset lesson & flashcard progress on this device?')) {
+    if (confirm('Reset lesson and flashcard progress on this device?')) {
       completedLessons.clear(); srs = {};
       saveJSON(PROGRESS_KEY, []); saveJSON(SRS_KEY, {});
       renderLearnPath(); renderFlashcard();
     }
   });
 
-  // ==================== SCRIPT & SOURCES MODAL ====================
+  // ==================== REFERENCE SHEET ====================
   function renderGuide() {
     const g = window.ARAMAIC_SCRIPT_GUIDE;
     const body = document.getElementById('guide-body');
@@ -711,41 +683,35 @@
         <div class="mini-card">
           <div class="mini-glyph" dir="rtl">${a.letter}${a.final ? ' · ' + a.final : ''}</div>
           <div><strong>${esc(a.name)}</strong> (${esc(a.translit)})</div>
-          <div class="muted-xs">${esc(a.sound)}</div>
+          <div class="footnote">${esc(a.sound)}</div>
         </div>`).join('')}</div>`;
     } else if (state.guideTab === 'vowels') {
       body.innerHTML = `<div class="mini-grid">${g.vowels.map((v) => `
         <div class="mini-card">
           <div class="mini-glyph" dir="rtl">${v.mark}</div>
           <div><strong>${esc(v.name)}</strong> (${esc(v.translit)})</div>
-          <div class="muted-xs">${esc(v.sound)} · ${esc(v.example)}</div>
+          <div class="footnote">${esc(v.sound)} · ${esc(v.example)}</div>
         </div>`).join('')}</div>`;
     } else if (state.guideTab === 'rules') {
       body.innerHTML = g.speakingRules.map((r) => `
-        <div class="mini-card" style="margin-bottom:0.55rem;">
+        <div class="mini-card" style="margin-bottom:0.5rem;">
           <strong>${esc(r.title)}</strong>
-          <p class="muted-sm" style="margin:0.25rem 0;">${esc(r.body)}</p>
-          <span class="muted-xs">${esc(r.source)}</span>
+          <p class="meta-line" style="margin:0.25rem 0;">${esc(r.body)}</p>
+          <span class="footnote">${esc(r.source)}</span>
         </div>`).join('');
     } else {
       body.innerHTML = `
-        <div class="mini-card" style="margin-bottom:0.55rem;"><strong>1. Biblical Aramaic Basic Grammar (PDF)</strong><p class="muted-xs">John Pappas, Th.M., Th.D. — Glossary (pp. 54–58), Alphabet, Vowels, Pronouns, Nouns, Adjectives &amp; Verbs.</p></div>
-        <div class="mini-card" style="margin-bottom:0.55rem;"><strong>2. Franz Rosenthal — A Grammar of Biblical Aramaic</strong><p class="muted-xs">Standard academic reference grammar for verifying paradigms &amp; weak roots.</p></div>
-        <div class="mini-card" style="margin-bottom:0.55rem;"><strong>3. Masoretic Biblical Aramaic (Daniel)</strong><p class="muted-xs">Westminster Leningrad Codex (Daniel 2:20–23, 4:31–32, 6:27–28).</p></div>
-        <div class="mini-card"><strong>4. Peshitta.org &amp; Dukhrana (SEDRA)</strong><p class="muted-xs">Matthew 6:9–13 (The Lord's Prayer — Abun d-bashmayo).</p></div>`;
+        <div class="mini-card" style="margin-bottom:0.5rem;"><strong>Biblical Aramaic Basic Grammar (PDF)</strong><p class="footnote">John Pappas, Th.M., Th.D. — Glossary, Alphabet, Vowels, Pronouns, Nouns, Adjectives &amp; Verbs.</p></div>
+        <div class="mini-card" style="margin-bottom:0.5rem;"><strong>Franz Rosenthal — A Grammar of Biblical Aramaic</strong><p class="footnote">Standard academic reference grammar.</p></div>
+        <div class="mini-card" style="margin-bottom:0.5rem;"><strong>Masoretic Biblical Aramaic (Daniel)</strong><p class="footnote">Westminster Leningrad Codex (Daniel 2:20–23, 4:31–32, 6:27–28).</p></div>
+        <div class="mini-card" style="margin-bottom:0.5rem;"><strong>Peshitta.org &amp; Dukhrana (SEDRA)</strong><p class="footnote">Matthew 6:9–13 (The Lord's Prayer — Abun d-bashmayo).</p></div>
+        <div class="mini-card"><strong>Audio</strong><p class="footnote">Human recitation of Abun d-bashmayo (CC0 Public Domain, Wikimedia Commons); lesson word &amp; sentence clips rendered with Microsoft Neural he-IL-AvriNeural.</p></div>`;
     }
   }
 
-  document.getElementById('btn-guide').addEventListener('click', () => {
-    document.getElementById('guide-modal').classList.remove('hidden');
-    renderGuide();
-  });
-  document.getElementById('close-guide').addEventListener('click', () => {
-    document.getElementById('guide-modal').classList.add('hidden');
-  });
-  document.getElementById('guide-modal').addEventListener('click', (e) => {
-    if (e.target.id === 'guide-modal') e.target.classList.add('hidden');
-  });
+  document.getElementById('btn-guide').addEventListener('click', () => { document.getElementById('guide-modal').classList.remove('hidden'); renderGuide(); });
+  document.getElementById('close-guide').addEventListener('click', () => document.getElementById('guide-modal').classList.add('hidden'));
+  document.getElementById('guide-modal').addEventListener('click', (e) => { if (e.target.id === 'guide-modal') e.target.classList.add('hidden'); });
   document.querySelectorAll('[data-guide-tab]').forEach((b) => {
     b.addEventListener('click', () => {
       document.querySelectorAll('[data-guide-tab]').forEach((x) => x.classList.remove('active'));

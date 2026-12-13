@@ -4,19 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f6f4ee">
-  <meta name="description" content="Shlam — Learn to speak Biblical Aramaic & Peshitta prayers step by step, grounded strictly in Masoretic texts, John Pappas, Rosenthal, Peshitta.org, and Dukhrana.">
+  <meta name="description" content="Shlam — Learn to speak Biblical Aramaic and Peshitta prayers step by step.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Shlam">
-  <title>Shlam · Learn Biblical Aramaic</title>
+  <title>Shlam · Biblical Aramaic</title>
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Syriac:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Noto+Sans+Syriac:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- ==================== TOP BAR ==================== -->
   <header id="app-header" class="app-header">
     <div class="header-inner">
       <div class="brand">
@@ -24,88 +23,89 @@
         <span class="brand-title">Shlam</span>
       </div>
       <div class="header-actions">
-        <button id="btn-phonetics" class="icon-pill active" title="Toggle phonetic guides" aria-label="Toggle phonetics">Aa</button>
-        <button id="btn-theme" class="icon-pill" title="Switch light/dark theme" aria-label="Toggle theme">☾</button>
-        <button id="btn-guide" class="icon-pill" title="Script reference & sources" aria-label="Open script guide and sources">?</button>
+        <button id="btn-phonetics" class="icon-btn active" title="Toggle pronunciation guide" aria-label="Toggle phonetics">Aa</button>
+        <button id="btn-theme" class="icon-btn" title="Switch light or dark theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <button id="btn-guide" class="icon-btn" title="Alphabet, vowels and sources" aria-label="Open script guide">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN SHELL ==================== -->
   <main id="app-main" class="app-main">
-    <!-- LEARN PATH -->
-    <section id="tab-learn" class="tab-panel active" aria-label="Guided Learning Path">
-      <div class="path-intro">
-        <div class="path-stats">
-          <span id="path-progress-label">0 of 9 lessons complete</span>
-        </div>
-        <div class="path-bar"><div id="path-bar-fill" class="path-bar-fill"></div></div>
+    <!-- LEARN -->
+    <section id="tab-learn" class="tab-panel active" aria-label="Curriculum">
+      <div class="path-head">
+        <span id="path-progress-label" class="meta-line">0 of 17 lessons</span>
+        <div class="thin-bar"><div id="path-bar-fill" class="thin-bar-fill"></div></div>
       </div>
       <div id="unit-path" class="unit-path"></div>
     </section>
 
-    <!-- PRAY READER -->
-    <section id="tab-pray" class="tab-panel" aria-label="Prayer Reader">
-      <div id="pray-pills" class="scroll-pills"></div>
-      <div id="pray-card" class="pray-card">
-        <div class="pray-head">
-          <h2 id="pray-title"></h2>
-          <p id="pray-ref" class="muted-sm"></p>
-        </div>
+    <!-- PRAY -->
+    <section id="tab-pray" class="tab-panel" aria-label="Prayers">
+      <div id="pray-pills" class="seg-tabs"></div>
+      <article id="pray-card" class="pray-article">
+        <header class="pray-head">
+          <h1 id="pray-title"></h1>
+          <p id="pray-ref" class="meta-line"></p>
+        </header>
+        <div id="human-audio-wrap" class="human-audio hidden"></div>
         <div id="pray-lines" class="pray-lines"></div>
-        <footer id="pray-source" class="pray-source"></footer>
-      </div>
+        <footer id="pray-source" class="footnote"></footer>
+      </article>
     </section>
 
-    <!-- REVIEW FLASHCARDS -->
-    <section id="tab-review" class="tab-panel" aria-label="Flashcard Review">
-      <div class="review-top">
-        <div class="scroll-pills">
-          <button class="pill active" data-deck="prayer">Prayer Core</button>
-          <button class="pill" data-deck="all">Full Glossary (184)</button>
+    <!-- REVIEW -->
+    <section id="tab-review" class="tab-panel" aria-label="Review">
+      <div class="review-bar">
+        <div class="seg-tabs">
+          <button class="seg-btn active" data-deck="prayer">Prayer Core</button>
+          <button class="seg-btn" data-deck="all">Full Glossary</button>
         </div>
-        <span id="review-stat" class="muted-sm"></span>
+        <span id="review-stat" class="meta-line"></span>
       </div>
 
       <div class="review-stage">
-        <div id="flashcard" class="lesson-card review-card" tabindex="0" role="button">
-          <span id="fc-tag" class="step-label">Biblical Aramaic</span>
-          <div id="fc-aramaic" class="big-script script-hebrew" dir="rtl" lang="arc"></div>
-          <p id="fc-hint" class="muted-sm">Tap to reveal meaning</p>
+        <div id="flashcard" class="open-card review-card" tabindex="0" role="button">
+          <div id="fc-aramaic" class="display-script script-hebrew" dir="rtl" lang="arc"></div>
+          <p id="fc-hint" class="meta-line">Tap to reveal</p>
           <div id="fc-back" class="fc-back hidden">
-            <div id="fc-phonetic" class="big-phonetic"></div>
-            <div id="fc-english" class="big-english"></div>
-            <div id="fc-source" class="muted-xs"></div>
+            <div id="fc-phonetic" class="display-phonetic"></div>
+            <div id="fc-english" class="display-english"></div>
+            <div id="fc-source" class="footnote"></div>
           </div>
         </div>
 
-        <div id="fc-reveal-wrap" class="bottom-cta">
-          <button id="fc-reveal-btn" class="btn-primary">Show Answer</button>
+        <div id="fc-reveal-wrap" class="action-bar">
+          <button id="fc-reveal-btn" class="btn-primary">Show answer</button>
         </div>
 
         <div id="fc-rate-wrap" class="rate-row hidden">
           <button class="btn-rate" data-quality="1">Again<span>Today</span></button>
-          <button class="btn-rate rate-good" data-quality="3">Good<span>+2d</span></button>
-          <button class="btn-rate" data-quality="5">Easy<span>+5d</span></button>
+          <button class="btn-rate rate-good" data-quality="3">Good<span>2 days</span></button>
+          <button class="btn-rate" data-quality="5">Easy<span>5 days</span></button>
         </div>
 
         <div class="backup-row">
-          <button id="export-progress" class="btn-ghost">Export Progress</button>
-          <label class="btn-ghost">Import<input type="file" id="import-progress" accept=".json" hidden></label>
-          <button id="reset-progress" class="btn-ghost">Reset</button>
+          <button id="export-progress" class="link-btn">Export progress</button>
+          <label class="link-btn">Import<input type="file" id="import-progress" accept=".json" hidden></label>
+          <button id="reset-progress" class="link-btn">Reset</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== FULL-SCREEN LESSON MODE ==================== -->
-  <div id="lesson-overlay" class="lesson-overlay hidden" role="dialog" aria-modal="true" aria-label="Active Lesson">
+  <!-- FULL-SCREEN LESSON -->
+  <div id="lesson-overlay" class="lesson-overlay hidden" role="dialog" aria-modal="true" aria-label="Lesson">
     <div class="lesson-topbar">
-      <button id="lesson-close" class="icon-close" aria-label="Exit lesson">✕</button>
-      <div class="lesson-progress-track">
-        <div id="lesson-progress-fill" class="lesson-progress-fill"></div>
-      </div>
-      <span id="lesson-step-count" class="muted-xs">1/8</span>
+      <button id="lesson-close" class="icon-close" aria-label="Close lesson">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="thin-bar" style="flex:1;"><div id="lesson-progress-fill" class="thin-bar-fill"></div></div>
+      <span id="lesson-step-count" class="meta-line">1/7</span>
     </div>
 
     <div id="lesson-stage" class="lesson-stage"></div>
@@ -116,48 +116,55 @@
     </div>
   </div>
 
-  <!-- ==================== WORD BREAKDOWN SHEET ==================== -->
+  <!-- WORD SHEET -->
   <div id="word-sheet" class="sheet-backdrop hidden" aria-live="polite">
     <div class="sheet-card">
       <div class="sheet-head">
-        <span class="step-label">Word Breakdown</span>
-        <button id="close-word-sheet" class="icon-close" aria-label="Close">✕</button>
+        <span class="meta-line">Word</span>
+        <button id="close-word-sheet" class="icon-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
       </div>
-      <div id="ws-script" class="big-script" dir="rtl"></div>
-      <div id="ws-phonetic" class="big-phonetic"></div>
-      <div id="ws-meaning" class="big-english"></div>
-      <div id="ws-root" class="muted-sm"></div>
-      <div id="ws-note" class="muted-xs"></div>
+      <div id="ws-script" class="display-script" dir="rtl"></div>
+      <div id="ws-phonetic" class="display-phonetic"></div>
+      <div id="ws-meaning" class="display-english"></div>
+      <div id="ws-root" class="meta-line"></div>
+      <div id="ws-note" class="footnote"></div>
     </div>
   </div>
 
-  <!-- ==================== SCRIPT & SOURCES MODAL ==================== -->
-  <div id="guide-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Script Reference and Sources">
+  <!-- GUIDE & SOURCES SHEET -->
+  <div id="guide-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Reference">
     <div class="sheet-card sheet-tall">
       <div class="sheet-head">
-        <h2>Script &amp; Sources</h2>
-        <button id="close-guide" class="icon-close" aria-label="Close">✕</button>
+        <h2>Reference</h2>
+        <button id="close-guide" class="icon-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
       </div>
-      <div class="scroll-pills" style="margin-bottom:0.85rem;">
-        <button class="pill active" data-guide-tab="alphabet">Alphabet</button>
-        <button class="pill" data-guide-tab="vowels">Vowels</button>
-        <button class="pill" data-guide-tab="rules">Rules</button>
-        <button class="pill" data-guide-tab="sources">Sources</button>
+      <div class="seg-tabs" style="margin-bottom:1rem;">
+        <button class="seg-btn active" data-guide-tab="alphabet">Alphabet</button>
+        <button class="seg-btn" data-guide-tab="vowels">Vowels</button>
+        <button class="seg-btn" data-guide-tab="rules">Rules</button>
+        <button class="seg-btn" data-guide-tab="sources">Sources</button>
       </div>
       <div id="guide-body" class="guide-body"></div>
     </div>
   </div>
 
-  <!-- ==================== BOTTOM NAV ==================== -->
-  <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation">
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Primary navigation">
     <button class="nav-tab active" data-tab="learn">
-      <span class="nav-ic">◎</span><span>Learn</span>
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Learn</span>
     </button>
     <button class="nav-tab" data-tab="pray">
-      <span class="nav-ic">✦</span><span>Pray</span>
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Pray</span>
     </button>
     <button class="nav-tab" data-tab="review">
-      <span class="nav-ic">↻</span><span>Review</span>
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      <span>Review</span>
     </button>
   </nav>
 
