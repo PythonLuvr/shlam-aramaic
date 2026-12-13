@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shlam-aramaic-v22';
+const CACHE_NAME = 'shlam-aramaic-v23';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const ASSETS = [
   './manifest.json',
   './data/journey_art.js?v=11',
   './data/strokes.js?v=16',
-  './data/lessons.js?v=22',
+  './data/lessons.js?v=23',
   './data/prayers.js?v=11',
   './data/vocab.js?v=11',
   './data/script_guide.js?v=11'

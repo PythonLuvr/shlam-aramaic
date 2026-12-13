@@ -125,13 +125,13 @@ window.ARAMAIC_UNITS = [
           {
             type: 'rule',
             title: 'End-of-Word Shapes',
-            body: 'Same sound, new shape at the end of a word: מ→ם ("m"), נ→ן ("n").',
-            exampleScript: 'מ → ם   ·   נ → ן',
-            examplePhonetic: 'מ/ם m · נ/ן n · ס s · ע silent · פ p/f',
+            body: 'Like a capital letter, except at the END of a word: מ ("m") closes into ם when it is the very last letter (like in עִם), and נ ("n") drops down into ן. Same sound — just a closing shape.',
+            exampleScript: 'מ → ם  (עִם)   ·   נ → ן  (מִן)',
+            examplePhonetic: 'מ/ם = "m" · נ/ן = "n" · ס = "s" · ע = silent · פ = "p/f"',
             source: 'Bible_Aramaic_vpod.pdf, p. 5'
           },
-          { type: 'trace', letter: 'מ', name: 'Mem', sound: '"m" (man) · end shape: ם', hint: 'Rounded arch, small bottom-left gap.' },
-          { type: 'trace', letter: 'נ', name: 'Nun', sound: '"n" (no) · end shape: ן', hint: 'Narrow top, straight down, flat foot.' },
+          { type: 'trace', letter: 'מ', name: 'Mem', sound: '"m" (start or middle of a word)', hint: 'When "m" is the LAST letter of a word, it closes into a box: ם.' },
+          { type: 'trace', letter: 'נ', name: 'Nun', sound: '"n" (start or middle of a word)', hint: 'When "n" is the LAST letter of a word, it stretches down: ן.' },
           { type: 'trace', letter: 'ע', name: 'Ayin', sound: 'Silent — holds any vowel (just like א)', hint: 'No sound alone — the mark under it makes the vowel (like "i" in IM).' },
           {
             type: 'match',
