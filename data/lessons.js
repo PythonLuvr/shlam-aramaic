@@ -31,7 +31,7 @@ window.ARAMAIC_UNITS = [
             type: 'match',
             prompt: 'Match each letter to its sound',
             pairs: [
-              { id: 'alef', left: 'א', right: 'silent (vowel)', soundKey: 'א' },
+              { id: 'alef', left: 'א', right: 'silent (holds a vowel)', soundKey: 'א' },
               { id: 'bet', left: 'ב', right: '"v" (or "b")', soundKey: 'ב' },
               { id: 'he', left: 'ה', right: '"h"', soundKey: 'ה' },
               { id: 'vav', left: 'ו', right: '"w" (or o/u)', soundKey: 'ו' }
@@ -127,12 +127,12 @@ window.ARAMAIC_UNITS = [
             title: 'End-of-Word Shapes',
             body: 'Same sound, new shape at the end of a word: מ→ם ("m"), נ→ן ("n").',
             exampleScript: 'מ → ם   ·   נ → ן',
-            examplePhonetic: 'מ/ם m · נ/ן n · ס s · ע vowel · פ p/f',
+            examplePhonetic: 'מ/ם m · נ/ן n · ס s · ע silent · פ p/f',
             source: 'Bible_Aramaic_vpod.pdf, p. 5'
           },
           { type: 'trace', letter: 'מ', name: 'Mem', sound: '"m" (man) · end shape: ם', hint: 'Rounded arch, small bottom-left gap.' },
           { type: 'trace', letter: 'נ', name: 'Nun', sound: '"n" (no) · end shape: ן', hint: 'Narrow top, straight down, flat foot.' },
-          { type: 'trace', letter: 'ע', name: 'Ayin', sound: 'Carries a vowel (like "i" in IM)', hint: 'Silent alone — carries the vowel mark underneath.' },
+          { type: 'trace', letter: 'ע', name: 'Ayin', sound: 'Silent — holds any vowel (just like א)', hint: 'No sound alone — the mark under it makes the vowel (like "i" in IM).' },
           {
             type: 'match',
             prompt: 'Match each letter to its sound',
@@ -140,7 +140,7 @@ window.ARAMAIC_UNITS = [
               { id: 'mem', left: 'מ', right: '"m"', soundKey: 'מ' },
               { id: 'fmem', left: 'ם', right: 'end-of-word "m"', soundKey: 'ם' },
               { id: 'nun', left: 'נ', right: '"n"', soundKey: 'נ' },
-              { id: 'ayin', left: 'ע', right: 'silent (vowel)', soundKey: 'ע' }
+              { id: 'ayin', left: 'ע', right: 'silent (holds a vowel)', soundKey: 'ע' }
             ]
           },
           {
