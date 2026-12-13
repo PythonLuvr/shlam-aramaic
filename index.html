@@ -4,202 +4,164 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f6f4ee">
-  <meta name="description" content="Biblical Aramaic & Peshitta Prayer Study App — grounded strictly in Masoretic texts, John Pappas's Biblical Aramaic Basic Grammar, Rosenthal, Peshitta.org, and Dukhrana.">
+  <meta name="description" content="Shlam — Learn to speak Biblical Aramaic & Peshitta prayers step by step, grounded strictly in Masoretic texts, John Pappas, Rosenthal, Peshitta.org, and Dukhrana.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Aramaic Prayer">
-  <title>Shlam · Biblical Aramaic Prayer &amp; Study</title>
+  <meta name="apple-mobile-web-app-title" content="Shlam">
+  <title>Shlam · Learn Biblical Aramaic</title>
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Syriac:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Syriac:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="app-header">
+  <!-- ==================== TOP BAR ==================== -->
+  <header id="app-header" class="app-header">
     <div class="header-inner">
       <div class="brand">
         <span class="brand-script" dir="rtl" lang="arc">שְׁלָם</span>
-        <div>
-          <h1>Shlam</h1>
-          <p class="brand-sub">Biblical Aramaic for Prayer</p>
-        </div>
+        <span class="brand-title">Shlam</span>
       </div>
-      <nav class="desktop-nav" aria-label="Primary navigation">
-        <button class="nav-btn active" data-tab="prayers">Prayers</button>
-        <button class="nav-btn" data-tab="flashcards">Flashcards</button>
-        <button class="nav-btn" data-tab="script">Script</button>
-        <button class="nav-btn" data-tab="sources">Sources</button>
-      </nav>
+      <div class="header-actions">
+        <button id="btn-phonetics" class="icon-pill active" title="Toggle phonetic guides" aria-label="Toggle phonetics">Aa</button>
+        <button id="btn-theme" class="icon-pill" title="Switch light/dark theme" aria-label="Toggle theme">☾</button>
+        <button id="btn-guide" class="icon-pill" title="Script reference & sources" aria-label="Open script guide and sources">?</button>
+      </div>
     </div>
   </header>
 
-  <main class="app-main">
-    <!-- ==================== PRAYERS TAB ==================== -->
-    <section id="tab-prayers" class="tab-panel active" aria-label="Prayer Reader">
-      <div class="toolbar-row">
-        <div class="filter-pills" role="group" aria-label="Tradition filter">
-          <button class="pill active" data-filter="all">All (4)</button>
-          <button class="pill" data-filter="Biblical Aramaic">Biblical Aramaic</button>
-          <button class="pill" data-filter="Classical Syriac (Peshitta)">Peshitta</button>
+  <!-- ==================== MAIN SHELL ==================== -->
+  <main id="app-main" class="app-main">
+    <!-- LEARN PATH -->
+    <section id="tab-learn" class="tab-panel active" aria-label="Guided Learning Path">
+      <div class="path-intro">
+        <div class="path-stats">
+          <span id="path-progress-label">0 of 9 lessons complete</span>
         </div>
+        <div class="path-bar"><div id="path-bar-fill" class="path-bar-fill"></div></div>
       </div>
-
-      <div id="prayer-selector" class="prayer-grid"></div>
-
-      <article id="prayer-reader" class="reader-card">
-        <div class="reader-header">
-          <div>
-            <span id="reader-badge" class="badge"></span>
-            <h2 id="reader-title"></h2>
-            <p id="reader-ref" class="reader-ref"></p>
-          </div>
-          <div class="reader-toggles">
-            <label class="toggle-chip">
-              <input type="checkbox" id="toggle-phonetics" checked>
-              <span>Phonetics</span>
-            </label>
-            <label class="toggle-chip">
-              <input type="checkbox" id="toggle-english" checked>
-              <span>English</span>
-            </label>
-            <label class="toggle-chip">
-              <input type="checkbox" id="toggle-focus">
-              <span>Line-by-Line</span>
-            </label>
-          </div>
-        </div>
-
-        <p id="reader-context" class="reader-context"></p>
-        <p class="tap-hint">Tap any Aramaic word below to inspect its root and literal meaning. Use the mic button to hear yourself speak each line.</p>
-
-        <div id="focus-controls" class="focus-controls hidden">
-          <button id="focus-prev" class="btn-secondary">← Previous</button>
-          <span id="focus-counter" class="focus-counter">Line 1 of 8</span>
-          <button id="focus-next" class="btn-secondary">Next →</button>
-        </div>
-
-        <div id="prayer-lines" class="prayer-lines"></div>
-
-        <div id="word-inspector" class="word-inspector hidden" aria-live="polite">
-          <div class="inspector-top">
-            <span class="inspector-label">Word Breakdown</span>
-            <button id="close-inspector" class="icon-btn" aria-label="Close word breakdown">✕</button>
-          </div>
-          <div class="inspector-body">
-            <div id="insp-script" class="insp-script" dir="rtl"></div>
-            <div class="insp-details">
-              <div id="insp-phonetic" class="insp-phonetic"></div>
-              <div id="insp-meaning" class="insp-meaning"></div>
-              <div id="insp-root" class="insp-meta"></div>
-              <div id="insp-note" class="insp-note"></div>
-            </div>
-          </div>
-        </div>
-
-        <footer id="reader-source" class="reader-source"></footer>
-      </article>
+      <div id="unit-path" class="unit-path"></div>
     </section>
 
-    <!-- ==================== FLASHCARDS TAB ==================== -->
-    <section id="tab-flashcards" class="tab-panel" aria-label="Vocabulary Flashcards">
-      <div class="deck-bar">
-        <div class="filter-pills" role="group" aria-label="Flashcard deck">
-          <button class="pill active" data-deck="prayer">Prayer Core (59)</button>
+    <!-- PRAY READER -->
+    <section id="tab-pray" class="tab-panel" aria-label="Prayer Reader">
+      <div id="pray-pills" class="scroll-pills"></div>
+      <div id="pray-card" class="pray-card">
+        <div class="pray-head">
+          <h2 id="pray-title"></h2>
+          <p id="pray-ref" class="muted-sm"></p>
+        </div>
+        <div id="pray-lines" class="pray-lines"></div>
+        <footer id="pray-source" class="pray-source"></footer>
+      </div>
+    </section>
+
+    <!-- REVIEW FLASHCARDS -->
+    <section id="tab-review" class="tab-panel" aria-label="Flashcard Review">
+      <div class="review-top">
+        <div class="scroll-pills">
+          <button class="pill active" data-deck="prayer">Prayer Core</button>
           <button class="pill" data-deck="all">Full Glossary (184)</button>
         </div>
-        <div class="deck-stats">
-          <span id="stat-due">Due: 0</span>
-          <span id="stat-mastered">Mastered: 0</span>
-        </div>
+        <span id="review-stat" class="muted-sm"></span>
       </div>
 
-      <div id="flashcard-stage" class="flashcard-stage">
-        <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flip flashcard">
-          <div class="card-face card-front">
-            <span class="card-tag" id="fc-tag">Biblical Aramaic</span>
-            <div id="fc-aramaic" class="fc-aramaic" dir="rtl" lang="arc"></div>
-            <p class="fc-prompt">Speak it aloud, then tap to reveal</p>
-          </div>
-          <div id="fc-back" class="card-face card-back hidden">
-            <div id="fc-phonetic" class="fc-phonetic"></div>
-            <div id="fc-english" class="fc-english"></div>
-            <div id="fc-source" class="fc-source"></div>
+      <div class="review-stage">
+        <div id="flashcard" class="lesson-card review-card" tabindex="0" role="button">
+          <span id="fc-tag" class="step-label">Biblical Aramaic</span>
+          <div id="fc-aramaic" class="big-script script-hebrew" dir="rtl" lang="arc"></div>
+          <p id="fc-hint" class="muted-sm">Tap to reveal meaning</p>
+          <div id="fc-back" class="fc-back hidden">
+            <div id="fc-phonetic" class="big-phonetic"></div>
+            <div id="fc-english" class="big-english"></div>
+            <div id="fc-source" class="muted-xs"></div>
           </div>
         </div>
 
-        <div id="fc-reveal-wrap" class="fc-actions">
+        <div id="fc-reveal-wrap" class="bottom-cta">
           <button id="fc-reveal-btn" class="btn-primary">Show Answer</button>
         </div>
 
-        <div id="fc-rate-wrap" class="fc-actions fc-ratings hidden">
-          <button class="btn-rate rate-again" data-quality="1">Again<span>Today</span></button>
-          <button class="btn-rate rate-good" data-quality="3">Good<span>+2 days</span></button>
-          <button class="btn-rate rate-easy" data-quality="5">Easy<span>+5 days</span></button>
+        <div id="fc-rate-wrap" class="rate-row hidden">
+          <button class="btn-rate" data-quality="1">Again<span>Today</span></button>
+          <button class="btn-rate rate-good" data-quality="3">Good<span>+2d</span></button>
+          <button class="btn-rate" data-quality="5">Easy<span>+5d</span></button>
         </div>
-      </div>
 
-      <div class="progress-tools">
-        <button id="export-progress" class="btn-secondary">Export Progress</button>
-        <label class="btn-secondary file-label">
-          Import Progress
-          <input type="file" id="import-progress" accept=".json" hidden>
-        </label>
-        <button id="reset-progress" class="btn-text">Reset</button>
-      </div>
-    </section>
-
-    <!-- ==================== SCRIPT TAB ==================== -->
-    <section id="tab-script" class="tab-panel" aria-label="Script and Pronunciation Guide">
-      <div class="filter-pills" role="group" aria-label="Script reference sections">
-        <button class="pill active" data-script-view="alphabet">Alphabet (22)</button>
-        <button class="pill" data-script-view="vowels">Masoretic Vowels</button>
-        <button class="pill" data-script-view="rules">Speaking Rules</button>
-      </div>
-
-      <p class="section-source" id="script-source-note"></p>
-      <div id="script-content" class="script-content"></div>
-    </section>
-
-    <!-- ==================== SOURCES TAB ==================== -->
-    <section id="tab-sources" class="tab-panel" aria-label="Verified Sources">
-      <div class="sources-card">
-        <h2>Zero-Hallucination Source Policy</h2>
-        <p>Every prayer text, vowel marking, alphabet rule, and vocabulary card in this app is extracted directly from your provided academic and primary-text sources — never invented by an AI.</p>
-
-        <div class="source-list">
-          <div class="source-item">
-            <h3>1. Biblical Aramaic Basic Grammar (PDF)</h3>
-            <p class="source-meta">John Pappas, Th.M., Th.D. · <code>sources/Bible_Aramaic_vpod.pdf</code></p>
-            <p>Used for the complete 174-word Biblical Aramaic Appendix Glossary (pp. 54–58), Alphabet &amp; BeGaD KeFaT rules (pp. 4–5), Masoretic vowel chart (pp. 6–7), syllable &amp; Furtive Pathach rules (p. 8), and Hebrew-to-Aramaic shifts (pp. 8–9).</p>
-          </div>
-          <div class="source-item">
-            <h3>2. Franz Rosenthal — A Grammar of Biblical Aramaic (PDF)</h3>
-            <p class="source-meta">Harrassowitz Verlag · <code>sources/Rosenthal_Biblical_Aramaic.pdf</code></p>
-            <p>Stored locally as the standard academic reference grammar for verifying verb paradigms, noun emphatic states, and weak roots (also cited throughout Pappas).</p>
-          </div>
-          <div class="source-item">
-            <h3>3. Masoretic Biblical Aramaic Text (Daniel)</h3>
-            <p class="source-meta">Westminster Leningrad Codex (via Sefaria API)</p>
-            <p>Exact vocalized Masoretic text for Daniel 2:20–23, Daniel 4:34–35 (Masoretic 4:31–32), and Daniel 6:26–27 (Masoretic 6:27–28), including traditional Qere readings.</p>
-          </div>
-          <div class="source-item">
-            <h3>4. Peshitta.org &amp; Dukhrana Biblical Research</h3>
-            <p class="source-meta">Peshitta Interlinear NT &amp; SEDRA Morphological Database</p>
-            <p>Used verbatim for Matthew 6:9–13 (The Lord's Prayer — <em>Abun d-bashmayo</em>), cross-verified word-for-word against Dukhrana's vocalized Syriac and SEDRA root parsing.</p>
-          </div>
+        <div class="backup-row">
+          <button id="export-progress" class="btn-ghost">Export Progress</button>
+          <label class="btn-ghost">Import<input type="file" id="import-progress" accept=".json" hidden></label>
+          <button id="reset-progress" class="btn-ghost">Reset</button>
         </div>
       </div>
     </section>
   </main>
 
-  <nav class="mobile-nav" aria-label="Mobile navigation">
-    <button class="nav-btn active" data-tab="prayers">Prayers</button>
-    <button class="nav-btn" data-tab="flashcards">Cards</button>
-    <button class="nav-btn" data-tab="script">Script</button>
-    <button class="nav-btn" data-tab="sources">Sources</button>
+  <!-- ==================== FULL-SCREEN LESSON MODE ==================== -->
+  <div id="lesson-overlay" class="lesson-overlay hidden" role="dialog" aria-modal="true" aria-label="Active Lesson">
+    <div class="lesson-topbar">
+      <button id="lesson-close" class="icon-close" aria-label="Exit lesson">✕</button>
+      <div class="lesson-progress-track">
+        <div id="lesson-progress-fill" class="lesson-progress-fill"></div>
+      </div>
+      <span id="lesson-step-count" class="muted-xs">1/8</span>
+    </div>
+
+    <div id="lesson-stage" class="lesson-stage"></div>
+
+    <div id="lesson-footer" class="lesson-footer">
+      <div id="lesson-feedback" class="lesson-feedback hidden"></div>
+      <button id="lesson-next-btn" class="btn-primary">Continue</button>
+    </div>
+  </div>
+
+  <!-- ==================== WORD BREAKDOWN SHEET ==================== -->
+  <div id="word-sheet" class="sheet-backdrop hidden" aria-live="polite">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <span class="step-label">Word Breakdown</span>
+        <button id="close-word-sheet" class="icon-close" aria-label="Close">✕</button>
+      </div>
+      <div id="ws-script" class="big-script" dir="rtl"></div>
+      <div id="ws-phonetic" class="big-phonetic"></div>
+      <div id="ws-meaning" class="big-english"></div>
+      <div id="ws-root" class="muted-sm"></div>
+      <div id="ws-note" class="muted-xs"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT & SOURCES MODAL ==================== -->
+  <div id="guide-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Script Reference and Sources">
+    <div class="sheet-card sheet-tall">
+      <div class="sheet-head">
+        <h2>Script &amp; Sources</h2>
+        <button id="close-guide" class="icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="scroll-pills" style="margin-bottom:0.85rem;">
+        <button class="pill active" data-guide-tab="alphabet">Alphabet</button>
+        <button class="pill" data-guide-tab="vowels">Vowels</button>
+        <button class="pill" data-guide-tab="rules">Rules</button>
+        <button class="pill" data-guide-tab="sources">Sources</button>
+      </div>
+      <div id="guide-body" class="guide-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM NAV ==================== -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-tab active" data-tab="learn">
+      <span class="nav-ic">◎</span><span>Learn</span>
+    </button>
+    <button class="nav-tab" data-tab="pray">
+      <span class="nav-ic">✦</span><span>Pray</span>
+    </button>
+    <button class="nav-tab" data-tab="review">
+      <span class="nav-ic">↻</span><span>Review</span>
+    </button>
   </nav>
 
+  <script src="data/lessons.js"></script>
   <script src="data/prayers.js"></script>
   <script src="data/vocab.js"></script>
   <script src="data/script_guide.js"></script>
