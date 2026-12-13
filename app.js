@@ -165,7 +165,7 @@
     const pct = allLessons.length ? Math.round((doneCount / allLessons.length) * 100) : 0;
 
     document.getElementById('path-progress-label').textContent =
-      `${doneCount} of ${allLessons.length} steps · Eden to Calvary`;
+      `${doneCount} of ${allLessons.length} steps · Eden to New Jerusalem`;
     document.getElementById('path-bar-fill').style.width = `${pct}%`;
 
     const nextEntry = allLessons.find((item) => !completedLessons.has(item.lesson.id));
@@ -321,7 +321,13 @@
       'וְחָכְמְתָא': { phonetic: 've-chokh-me-ta', english: 'and wisdom', audioKey: 'tok_vechokhmeta' },
       'מִן־עָלְמָא': { phonetic: 'min al-ma', english: 'from eternity', audioKey: 'tok_min_alma' },
       'וְעַד': { phonetic: 've-ad', english: 'and until', audioKey: 'tok_vead' },
-      'עָלְמָא': { phonetic: 'al-ma', english: 'eternity / forever', audioKey: 'tok_alma' }
+      'עָלְמָא': { phonetic: 'al-ma', english: 'eternity / forever', audioKey: 'tok_alma' },
+      'וִיקָר': { phonetic: 'vi-QAR', english: 'and honor', audioKey: 'p2_viqar' },
+      'וּמְהוֹדֵא': { phonetic: 'u-me-ho-DE', english: 'and giving thanks', audioKey: 'p2_umehode' },
+      'וְדִין': { phonetic: 've-DIN', english: 'and justice', audioKey: 'p2_vedin' },
+      'וִישֵׁיזִב': { phonetic: 'vi-shei-ZIV', english: 'and will deliver', audioKey: 'p2_visheiziv' },
+      'וּשְׁלָם': { phonetic: 'u-sh-LAM', english: 'and peace', audioKey: 'p2_ushlam' },
+      'שָׁלְטָנֵהּ': { phonetic: 'shol-ta-NEH', english: 'His dominion', audioKey: 'p2_sholtaneh' }
     };
     Object.keys(compoundTokens).forEach((k) => register(k, compoundTokens[k]));
 
@@ -454,7 +460,43 @@
       'לֶהֱוֵא': { gender: 'Masculine', tone: 'Prayer', use: 'Use this to open a blessing: "May it be."' },
       'ܐܒܘܢ': { gender: 'Masculine', tone: 'Holy', use: 'Use this when praying to God as "Our Father."' },
       'ܐܒܘܢ ܕܒܫܡܝܐ': { gender: 'Masculine', tone: 'Holy', use: 'Use this to open the Lord’s Prayer ("Our Father in heaven").' },
-      'ܢܬܩܕܫ ܫܡܟ': { gender: 'Masculine', tone: 'Holy', use: 'Use this in prayer to honor God’s name ("Hallowed be Your name").' }
+      'ܢܬܩܕܫ ܫܡܟ': { gender: 'Masculine', tone: 'Holy', use: 'Use this in prayer to honor God’s name ("Hallowed be Your name").' },
+      'מֶלֶךְ': { gender: 'Masculine', tone: 'Formal', use: 'Use this for an earthly king or for God ("King of heaven").' },
+      'עַם': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for a people, community, or nation.' },
+      'עֲבֵד': { gender: 'Masculine', tone: 'Formal', use: 'Use this for a servant (often calling yourself a servant of God).' },
+      'מַלְאַךְ': { gender: 'Masculine', tone: 'Holy', use: 'Use this for an angel or God’s messenger.' },
+      'יְקָר': { gender: 'Masculine', tone: 'Formal', use: 'Use this for honor or glory (often given to God).' },
+      'וִיקָר': { gender: 'Masculine', tone: 'Formal', use: 'Use this for "and honor" in praise.' },
+      'שָׁלְטָן': { gender: 'Masculine', tone: 'Formal', use: 'Use this for dominion, rule, or authority.' },
+      'שָׁלְטָנֵהּ': { gender: 'Masculine', tone: 'Holy', use: 'Use this for "His dominion" when honoring God’s rule.' },
+      'עַמְמַיָּא': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for "the peoples" or all nations (plural).' },
+      'אֱלָהִין': { gender: 'Masculine', tone: 'Formal', use: 'Use this for "gods" (plural) or in Daniel’s court speech.' },
+      'מְצַלֵּא': { gender: 'Masculine', tone: 'Prayer', use: 'Use this when a man says "I am praying" (Daniel 6:11).' },
+      'בָּעֵא': { gender: 'Masculine', tone: 'Prayer', use: 'Use this when a man says "I am seeking" or asking God.' },
+      'בַּיִת': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for a home, family house, or the house of God.' },
+      'מִלָּה': { gender: 'Feminine', tone: 'Everyday', use: 'Use this for a word, speech, or matter.' },
+      'אֲמַר': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for "he said" or "he spoke."' },
+      'חָזֵה': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for "seeing" or "beholding" (male subject).' },
+      'מְהַלֵּךְ': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for "walking" — physical or walking with God.' },
+      'קָם': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for "he rose" or "he stood up."' },
+      'וּמְהוֹדֵא': { gender: 'Masculine', tone: 'Prayer', use: 'Use this when a man says "and giving thanks" to God.' },
+      'רַחֲמִין': { gender: 'Masculine', tone: 'Prayer', use: 'Use this when asking God for mercy or compassion.' },
+      'קְשֹׁט': { gender: 'Masculine', tone: 'Formal', use: 'Use this for truth or faithfulness.' },
+      'דִּין': { gender: 'Masculine', tone: 'Formal', use: 'Use this for justice, fairness, or judgment.' },
+      'וְדִין': { gender: 'Masculine', tone: 'Formal', use: 'Use this for "and justice."' },
+      'אֹרְחָתֵהּ': { gender: 'Feminine', tone: 'Holy', use: 'Use this for "His ways" when praising God’s paths (Daniel 4:34).' },
+      'יָכִל': { gender: 'Masculine', tone: 'Prayer', use: 'Use this to say God (or a man) "is able."' },
+      'יְשֵׁיזִב': { gender: 'Masculine', tone: 'Prayer', use: 'Use this to declare "He will deliver / save" (Daniel 3:17).' },
+      'וִישֵׁיזִב': { gender: 'Masculine', tone: 'Prayer', use: 'Use this for "and He will deliver / save."' },
+      'אֶבְרֵךְ': { gender: 'Neutral', tone: 'Prayer', use: 'Use this for "I will bless" — works for any speaker.' },
+      'יִפְלְחוּן': { gender: 'Masculine', tone: 'Prayer', use: 'Use this for "they will serve" or worship God (Daniel 7:14).' },
+      'חַיִל': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for strength, courage, or power.' },
+      'רְבוּ': { gender: 'Feminine', tone: 'Formal', use: 'Use this for greatness or majesty (often praising God).' },
+      'עִדָּן': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for a time, season, or appointed moment.' },
+      'בַּר אֱנָשׁ': { gender: 'Masculine', tone: 'Holy', use: 'Use this for "Son of Man" (Daniel 7:13 — Jesus’ title for Himself).' },
+      'וּשְׁלָם': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for "and peace" in prayer or greeting.' },
+      'לָא יֶעְדֵּה': { gender: 'Masculine', tone: 'Holy', use: 'Use this for "will not pass away" (Daniel 7:14).' },
+      'כָּל עַמְמַיָּא': { gender: 'Masculine', tone: 'Everyday', use: 'Use this for "all the peoples" or all nations.' }
     };
     const exact = new Map();
     const stripped = new Map();

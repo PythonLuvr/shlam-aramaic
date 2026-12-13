@@ -41,5 +41,25 @@ window.BIBLICAL_ERAS = {
     era: 'Calvary · The Cross',
     scripture: 'Matthew 27',
     image: 'images/era-7-calvary.jpg'
+  },
+  'unit-8': {
+    era: 'The Empty Tomb',
+    scripture: 'Matthew 28',
+    image: 'images/era-8-tomb.jpg'
+  },
+  'unit-9': {
+    era: 'The Upper Room',
+    scripture: 'Acts 2',
+    image: 'images/era-9-pentecost.jpg'
+  },
+  'unit-10': {
+    era: 'The Road to Damascus',
+    scripture: 'Acts 9 · Daniel 3',
+    image: 'images/era-10-damascus.jpg'
+  },
+  'unit-11': {
+    era: 'The New Jerusalem',
+    scripture: 'Revelation 21 · Daniel 7',
+    image: 'images/era-11-new-jerusalem.jpg'
   }
 };

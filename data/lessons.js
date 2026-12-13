@@ -1553,5 +1553,692 @@ window.ARAMAIC_UNITS = [
         ]
       }
     ]
+  },
+  {
+    id: 'unit-8',
+    number: 8,
+    title: 'Plurals, People & Honor',
+    subtitle: 'King, servant, angel, dominion & plural endings',
+    lessons: [
+      {
+        id: 'u8-l1',
+        kind: 'new',
+        title: 'King, People, Servant & Angel',
+        subtitle: '4 key biblical nouns',
+        steps: [
+          { type: 'intro', script: 'מֶלֶךְ', phonetic: 'ME-lekh', english: 'King', note: 'Daniel 4:34 · Glossary p. 56.', audioKey: 'p2_melekh' },
+          { type: 'intro', script: 'עַם', phonetic: 'AM', english: 'People / nation', note: 'Glossary p. 57.', audioKey: 'p2_am' },
+          { type: 'intro', script: 'עֲבֵד', phonetic: 'a-VED', english: 'Servant', note: 'Glossary p. 57.', audioKey: 'p2_aved' },
+          { type: 'intro', script: 'מַלְאַךְ', phonetic: 'mal-AKH', english: 'Angel / messenger', note: 'Daniel 3:28 · 6:23.', audioKey: 'p2_malakh' },
+          {
+            type: 'match',
+            prompt: 'Match each word to its meaning',
+            pairs: [
+              { id: 'melekh', left: 'מֶלֶךְ', right: 'King', audioKey: 'p2_melekh' },
+              { id: 'am', left: 'עַם', right: 'People', audioKey: 'p2_am' },
+              { id: 'aved', left: 'עֲבֵד', right: 'Servant', audioKey: 'p2_aved' },
+              { id: 'malakh', left: 'מַלְאַךְ', right: 'Angel', audioKey: 'p2_malakh' }
+            ]
+          },
+          {
+            type: 'build',
+            prompt: 'Build: "King of heaven"',
+            hint: 'Daniel 4:34 — King + heaven.',
+            answerTokens: ['מֶלֶךְ', 'שְׁמַיָּא'],
+            pool: [
+              { script: 'מֶלֶךְ', phonetic: 'ME-lekh' },
+              { script: 'שְׁמַיָּא', phonetic: 'sh-may-YA' },
+              { script: 'עֲבֵד', phonetic: 'a-VED' },
+              { script: 'עַם', phonetic: 'AM' }
+            ],
+            fullScript: 'מֶלֶךְ שְׁמַיָּא',
+            fullPhonetic: 'ME-lekh sh-may-YA',
+            audioKey: 'p2_s_melekh_shmayya'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'אֲנָה עֲבֵד אֱלָהָא',
+            phonetic: 'a-NA a-VED e-la-HA',
+            english: 'I am a servant of God.',
+            audioKey: 'p2_s_ana_aved'
+          }
+        ]
+      },
+      {
+        id: 'u8-l2',
+        kind: 'new',
+        title: 'Plurals, Honor & Dominion',
+        subtitle: 'How Aramaic makes plurals (-in / -ayya)',
+        steps: [
+          {
+            type: 'rule',
+            title: 'Making Plurals in Aramaic',
+            body: 'Add "-in" (ִין) for plural nouns, or "-ayya" (ַיָּא) for "the ___s" (like עַמְמַיָּא — "the peoples").',
+            exampleScript: 'עַם  ←  עַמְמַיָּא',
+            examplePhonetic: 'AM (people) → am-may-YA (the peoples)',
+            source: 'Bible_Aramaic_vpod.pdf, Ch. 6 & Daniel 7:14'
+          },
+          { type: 'intro', script: 'יְקָר', phonetic: 'ye-QAR', english: 'Honor / glory', note: 'Daniel 7:14 · Glossary p. 55.', audioKey: 'p2_yeqar' },
+          { type: 'intro', script: 'שָׁלְטָן', phonetic: 'shol-TAN', english: 'Dominion / authority', note: 'Daniel 7:14 · Glossary p. 58.', audioKey: 'p2_sholtan' },
+          { type: 'intro', script: 'עַמְמַיָּא', phonetic: 'am-may-YA', english: 'The peoples / nations', note: 'Emphatic plural of עַם (Dan 7:14).', audioKey: 'p2_ammayya' },
+          { type: 'intro', script: 'אֱלָהִין', phonetic: 'e-la-HIN', english: 'Gods (plural)', note: 'Masculine plural -in ending (Ch. 6).', audioKey: 'p2_elahin' },
+          {
+            type: 'build',
+            prompt: 'Build: "To You belong dominion and honor"',
+            hint: 'To You + dominion + and honor.',
+            answerTokens: ['לָךְ', 'שָׁלְטָן', 'וִיקָר'],
+            pool: [
+              { script: 'לָךְ', phonetic: 'LAKH' },
+              { script: 'שָׁלְטָן', phonetic: 'shol-TAN' },
+              { script: 'וִיקָר', phonetic: 'vi-QAR' },
+              { script: 'עַמְמַיָּא', phonetic: 'am-may-YA' }
+            ],
+            fullScript: 'לָךְ שָׁלְטָן וִיקָר',
+            fullPhonetic: 'LAKH shol-TAN vi-QAR',
+            audioKey: 'p2_s_lakh_sholtan'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'לָךְ שָׁלְטָן וִיקָר',
+            phonetic: 'LAKH shol-TAN vi-QAR',
+            english: 'To You belong dominion and honor.',
+            audioKey: 'p2_s_lakh_sholtan'
+          }
+        ]
+      },
+      {
+        id: 'u8-p1',
+        kind: 'practice',
+        title: 'Practice: Honor & Plurals',
+        subtitle: 'Lock in Unit 8 vocabulary',
+        steps: [
+          {
+            type: 'match',
+            prompt: 'Match each word to its meaning',
+            pairs: [
+              { id: 'yeqar', left: 'יְקָר', right: 'Honor / glory', audioKey: 'p2_yeqar' },
+              { id: 'sholtan', left: 'שָׁלְטָן', right: 'Dominion', audioKey: 'p2_sholtan' },
+              { id: 'ammayya', left: 'עַמְמַיָּא', right: 'The peoples', audioKey: 'p2_ammayya' },
+              { id: 'aved', left: 'עֲבֵד', right: 'Servant', audioKey: 'p2_aved' }
+            ]
+          },
+          {
+            type: 'type',
+            prompt: 'Spell "Honor" (ye-QAR)',
+            english: 'Honor / glory',
+            targetScript: 'יְקָר',
+            targetConsonants: 'יקר',
+            phonetic: 'ye-QAR',
+            audioKey: 'p2_yeqar',
+            keys: ['י', 'ק', 'ר', 'מ', 'ל', 'ך']
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'מֶלֶךְ שְׁמַיָּא',
+            phonetic: 'ME-lekh sh-may-YA',
+            english: 'King of heaven.',
+            audioKey: 'p2_s_melekh_shmayya'
+          }
+        ]
+      },
+      {
+        id: 'u8-m',
+        kind: 'milestone',
+        title: 'Empty Tomb Recap',
+        subtitle: 'Servant of the King of heaven',
+        steps: [
+          {
+            type: 'type',
+            prompt: 'Write "King" (ME-lekh)',
+            english: 'King',
+            targetScript: 'מֶלֶךְ',
+            targetConsonants: 'מלך',
+            phonetic: 'ME-lekh',
+            audioKey: 'p2_melekh',
+            preferWrite: true,
+            keys: ['מ', 'ל', 'ך', 'י', 'ק', 'ר']
+          },
+          {
+            type: 'build',
+            prompt: 'Build: "I am a servant of God"',
+            hint: 'I + servant + God.',
+            answerTokens: ['אֲנָה', 'עֲבֵד', 'אֱלָהָא'],
+            pool: [
+              { script: 'אֲנָה', phonetic: 'a-NA' },
+              { script: 'עֲבֵד', phonetic: 'a-VED' },
+              { script: 'אֱלָהָא', phonetic: 'e-la-HA' },
+              { script: 'מֶלֶךְ', phonetic: 'ME-lekh' }
+            ],
+            fullScript: 'אֲנָה עֲבֵד אֱלָהָא',
+            fullPhonetic: 'a-NA a-VED e-la-HA',
+            audioKey: 'p2_s_ana_aved'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud to complete The Empty Tomb',
+            script: 'אֲנָה עֲבֵד מֶלֶךְ שְׁמַיָּא',
+            phonetic: 'a-NA a-VED ME-lekh sh-may-YA',
+            english: 'I am a servant of the King of heaven.',
+            audioKey: 'p2_s_ana_aved_melekh'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'unit-9',
+    number: 9,
+    title: 'Seeking, Praying & Walking',
+    subtitle: 'Core action verbs for daily prayer',
+    lessons: [
+      {
+        id: 'u9-l1',
+        kind: 'new',
+        title: 'Praying, Seeking & House',
+        subtitle: 'Daniel 6:11 prayer verbs',
+        steps: [
+          { type: 'intro', script: 'מְצַלֵּא', phonetic: 'me-tsal-LE', english: 'Praying', note: 'Daniel 6:11 — Daniel praying three times a day.', audioKey: 'p2_metsalle' },
+          { type: 'intro', script: 'בָּעֵא', phonetic: 'ba-E', english: 'Seeking / asking', note: 'Daniel 2:18 · 6:12.', audioKey: 'p2_bae' },
+          { type: 'intro', script: 'בַּיִת', phonetic: 'BA-yit', english: 'House / temple', note: 'Daniel 6:11 · Ezra 5:11.', audioKey: 'p2_bayit' },
+          { type: 'intro', script: 'מִלָּה', phonetic: 'mil-LA', english: 'Word / matter', note: 'Glossary p. 56.', audioKey: 'p2_milla' },
+          {
+            type: 'match',
+            prompt: 'Match each word to its meaning',
+            pairs: [
+              { id: 'metsalle', left: 'מְצַלֵּא', right: 'Praying', audioKey: 'p2_metsalle' },
+              { id: 'bae', left: 'בָּעֵא', right: 'Seeking', audioKey: 'p2_bae' },
+              { id: 'bayit', left: 'בַּיִת', right: 'House', audioKey: 'p2_bayit' },
+              { id: 'milla', left: 'מִלָּה', right: 'Word', audioKey: 'p2_milla' }
+            ]
+          },
+          {
+            type: 'build',
+            prompt: 'Build: "I am praying before my God"',
+            hint: 'I + praying + before + my God.',
+            answerTokens: ['אֲנָה', 'מְצַלֵּא', 'קֳדָם', 'אֱלָהִי'],
+            pool: [
+              { script: 'אֲנָה', phonetic: 'a-NA' },
+              { script: 'מְצַלֵּא', phonetic: 'me-tsal-LE' },
+              { script: 'קֳדָם', phonetic: 'qo-DAM' },
+              { script: 'אֱלָהִי', phonetic: 'e-la-HI' },
+              { script: 'בַּיִת', phonetic: 'BA-yit' }
+            ],
+            fullScript: 'אֲנָה מְצַלֵּא קֳדָם אֱלָהִי',
+            fullPhonetic: 'a-NA me-tsal-LE qo-DAM e-la-HI',
+            audioKey: 'p2_s_ana_metsalle'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'אֲנָה בָּעֵא חָכְמְתָא',
+            phonetic: 'a-NA ba-E chokh-me-TA',
+            english: 'I seek wisdom.',
+            audioKey: 'p2_s_ana_bae'
+          }
+        ]
+      },
+      {
+        id: 'u9-l2',
+        kind: 'new',
+        title: 'Speaking, Seeing & Walking',
+        subtitle: '4 everyday & scripture verbs',
+        steps: [
+          { type: 'intro', script: 'אֲמַר', phonetic: 'a-MAR', english: 'Said / spoke', note: 'Glossary p. 54.', audioKey: 'p2_amar' },
+          { type: 'intro', script: 'חָזֵה', phonetic: 'cha-ZE', english: 'Seeing / beholding', note: 'Daniel 7:13.', audioKey: 'p2_chaze' },
+          { type: 'intro', script: 'מְהַלֵּךְ', phonetic: 'me-hal-LEKH', english: 'Walking', note: 'Root הלך (Dan 4:34).', audioKey: 'p2_mehallekh' },
+          { type: 'intro', script: 'קָם', phonetic: 'QAM', english: 'Rose / stood', note: 'Glossary p. 57.', audioKey: 'p2_qam' },
+          {
+            type: 'build',
+            prompt: 'Build: "I walk with my God"',
+            hint: 'I + walking + with + my God.',
+            answerTokens: ['אֲנָה', 'מְהַלֵּךְ', 'עִם', 'אֱלָהִי'],
+            pool: [
+              { script: 'אֲנָה', phonetic: 'a-NA' },
+              { script: 'מְהַלֵּךְ', phonetic: 'me-hal-LEKH' },
+              { script: 'עִם', phonetic: 'IM' },
+              { script: 'אֱלָהִי', phonetic: 'e-la-HI' },
+              { script: 'קָם', phonetic: 'QAM' }
+            ],
+            fullScript: 'אֲנָה מְהַלֵּךְ עִם אֱלָהִי',
+            fullPhonetic: 'a-NA me-hal-LEKH im e-la-HI',
+            audioKey: 'p2_s_ana_mehallekh'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'אֱלָהָא חָזֵה לִי',
+            phonetic: 'e-la-HA cha-ZE LI',
+            english: 'God sees me.',
+            audioKey: 'p2_s_elaha_chaze'
+          }
+        ]
+      },
+      {
+        id: 'u9-p1',
+        kind: 'practice',
+        title: 'Practice: Prayer Verbs',
+        subtitle: 'Mix Unit 9 verbs with earlier phrases',
+        steps: [
+          {
+            type: 'match',
+            prompt: 'Match each verb to its meaning',
+            pairs: [
+              { id: 'amar', left: 'אֲמַר', right: 'Said / spoke', audioKey: 'p2_amar' },
+              { id: 'chaze', left: 'חָזֵה', right: 'Seeing', audioKey: 'p2_chaze' },
+              { id: 'mehallekh', left: 'מְהַלֵּךְ', right: 'Walking', audioKey: 'p2_mehallekh' },
+              { id: 'qam', left: 'קָם', right: 'Rose / stood', audioKey: 'p2_qam' }
+            ]
+          },
+          {
+            type: 'type',
+            prompt: 'Spell "House" (BA-yit)',
+            english: 'House / temple',
+            targetScript: 'בַּיִת',
+            targetConsonants: 'בית',
+            phonetic: 'BA-yit',
+            audioKey: 'p2_bayit',
+            keys: ['ב', 'י', 'ת', 'מ', 'ל', 'ה']
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'אֲנָה מְהַלֵּךְ עִם אֱלָהִי',
+            phonetic: 'a-NA me-hal-LEKH im e-la-HI',
+            english: 'I walk with my God.',
+            audioKey: 'p2_s_ana_mehallekh'
+          }
+        ]
+      },
+      {
+        id: 'u9-m',
+        kind: 'milestone',
+        title: 'Upper Room Recap',
+        subtitle: 'Praying and giving thanks before God',
+        steps: [
+          {
+            type: 'type',
+            prompt: 'Write "Rose / stood" (QAM)',
+            english: 'Rose / stood',
+            targetScript: 'קָם',
+            targetConsonants: 'קם',
+            phonetic: 'QAM',
+            audioKey: 'p2_qam',
+            preferWrite: true,
+            keys: ['ק', 'ם', 'מ', 'א', 'ר', 'ב']
+          },
+          {
+            type: 'build',
+            prompt: 'Build: "I seek wisdom"',
+            hint: 'I + seeking + wisdom.',
+            answerTokens: ['אֲנָה', 'בָּעֵא', 'חָכְמְתָא'],
+            pool: [
+              { script: 'אֲנָה', phonetic: 'a-NA' },
+              { script: 'בָּעֵא', phonetic: 'ba-E' },
+              { script: 'חָכְמְתָא', phonetic: 'chokh-me-TA' },
+              { script: 'מִלָּה', phonetic: 'mil-LA' }
+            ],
+            fullScript: 'אֲנָה בָּעֵא חָכְמְתָא',
+            fullPhonetic: 'a-NA ba-E chokh-me-TA',
+            audioKey: 'p2_s_ana_bae'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud to complete The Upper Room',
+            script: 'אֲנָה מְצַלֵּא וּמְהוֹדֵא קֳדָם אֱלָהִי',
+            phonetic: 'a-NA me-tsal-LE u-me-ho-DE qo-DAM e-la-HI',
+            english: 'I am praying and giving thanks before my God.',
+            audioKey: 'p2_s_metsalle_umehode'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'unit-10',
+    number: 10,
+    title: 'Future Tense, Mercy & Rescue',
+    subtitle: 'Mercy, truth, justice & Daniel 3:17',
+    lessons: [
+      {
+        id: 'u10-l1',
+        kind: 'new',
+        title: 'Mercy, Truth & Justice',
+        subtitle: 'Daniel 2:18 & 4:34',
+        steps: [
+          { type: 'intro', script: 'רַחֲמִין', phonetic: 'ra-cha-MIN', english: 'Mercy / compassion', note: 'Daniel 2:18 — asking God for mercy.', audioKey: 'p2_rachamin' },
+          { type: 'intro', script: 'קְשֹׁט', phonetic: 'qe-SHOT', english: 'Truth', note: 'Daniel 4:34 — "all His works are truth."', audioKey: 'p2_qeshot' },
+          { type: 'intro', script: 'דִּין', phonetic: 'DIN', english: 'Justice / judgment', note: 'Daniel 4:34 · Glossary p. 54.', audioKey: 'p2_din' },
+          { type: 'intro', script: 'אֹרְחָתֵהּ', phonetic: 'or-cha-TEH', english: 'His ways', note: 'Daniel 4:34 — "and His ways are justice."', audioKey: 'p2_orchateh' },
+          {
+            type: 'match',
+            prompt: 'Match each word to its meaning',
+            pairs: [
+              { id: 'rachamin', left: 'רַחֲמִין', right: 'Mercy', audioKey: 'p2_rachamin' },
+              { id: 'qeshot', left: 'קְשֹׁט', right: 'Truth', audioKey: 'p2_qeshot' },
+              { id: 'din', left: 'דִּין', right: 'Justice', audioKey: 'p2_din' },
+              { id: 'orchateh', left: 'אֹרְחָתֵהּ', right: 'His ways', audioKey: 'p2_orchateh' }
+            ]
+          },
+          {
+            type: 'build',
+            prompt: 'Build: "My God, give me mercy"',
+            hint: 'My God + Give + to me + mercy.',
+            answerTokens: ['אֱלָהִי', 'הַב', 'לִי', 'רַחֲמִין'],
+            pool: [
+              { script: 'אֱלָהִי', phonetic: 'e-la-HI' },
+              { script: 'הַב', phonetic: 'HAV' },
+              { script: 'לִי', phonetic: 'LI' },
+              { script: 'רַחֲמִין', phonetic: 'ra-cha-MIN' },
+              { script: 'קְשֹׁט', phonetic: 'qe-SHOT' }
+            ],
+            fullScript: 'אֱלָהִי הַב לִי רַחֲמִין',
+            fullPhonetic: 'e-la-HI HAV LI ra-cha-MIN',
+            audioKey: 'p2_s_hav_rachamin'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'אֹרְחָתֵהּ קְשֹׁט וְדִין',
+            phonetic: 'or-cha-TEH qe-SHOT ve-DIN',
+            english: 'His ways are truth and justice.',
+            audioKey: 'p2_s_orchateh'
+          }
+        ]
+      },
+      {
+        id: 'u10-l2',
+        kind: 'new',
+        title: 'Future Tense & "Able to Save"',
+        subtitle: 'Daniel 3:17 — future prefixes',
+        steps: [
+          {
+            type: 'rule',
+            title: 'Future Tense Prefixes',
+            body: 'Aramaic adds one letter to the FRONT of a verb for future tense: א ("I will"), ת ("You will"), י ("He/they will"), נ ("we will").',
+            exampleScript: 'אֶבְרֵךְ  ·  יְשֵׁיזִב  ·  יִפְלְחוּן',
+            examplePhonetic: 'ev-REKH (I will bless) · ye-shei-ZIV (He will save) · yif-le-CHUN (they will serve)',
+            source: 'Bible_Aramaic_vpod.pdf, Ch. 8 & Daniel 3:17'
+          },
+          { type: 'intro', script: 'יָכִל', phonetic: 'ya-KHIL', english: 'Able', note: 'Daniel 3:17 — "our God is able."', audioKey: 'p2_yakhil' },
+          { type: 'intro', script: 'יְשֵׁיזִב', phonetic: 'ye-shei-ZIV', english: 'He will deliver / save', note: 'Daniel 3:17 — future tense (י prefix).', audioKey: 'p2_yesheiziv' },
+          { type: 'intro', script: 'אֶבְרֵךְ', phonetic: 'ev-REKH', english: 'I will bless', note: 'Future 1st-person (א prefix) of ברך.', audioKey: 'p2_evrekh' },
+          { type: 'intro', script: 'יִפְלְחוּן', phonetic: 'yif-le-CHUN', english: 'They will serve', note: 'Daniel 7:14 — "all peoples will serve Him."', audioKey: 'p2_yiflechun' },
+          {
+            type: 'build',
+            prompt: 'Build: "Our God is able and will deliver"',
+            hint: 'Daniel 3:17 — Our God + able + and will deliver.',
+            answerTokens: ['אֱלָהַנָא', 'יָכִל', 'וִישֵׁיזִב'],
+            pool: [
+              { script: 'אֱלָהַנָא', phonetic: 'e-la-ha-NA' },
+              { script: 'יָכִל', phonetic: 'ya-KHIL' },
+              { script: 'וִישֵׁיזִב', phonetic: 'vi-shei-ZIV' },
+              { script: 'אֶבְרֵךְ', phonetic: 'ev-REKH' }
+            ],
+            fullScript: 'אֱלָהַנָא יָכִל וִישֵׁיזִב',
+            fullPhonetic: 'e-la-ha-NA ya-KHIL vi-shei-ZIV',
+            audioKey: 'p2_s_elaha_yesheiziv'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'אֲנָה אֶבְרֵךְ שְׁמֵהּ',
+            phonetic: 'a-NA ev-REKH sh-MEH',
+            english: 'I will bless His name.',
+            audioKey: 'p2_s_ana_evrekh'
+          }
+        ]
+      },
+      {
+        id: 'u10-p1',
+        kind: 'practice',
+        title: 'Practice: Mercy & Future',
+        subtitle: 'Lock in mercy, truth & future verbs',
+        steps: [
+          {
+            type: 'match',
+            prompt: 'Match each word to its meaning',
+            pairs: [
+              { id: 'yakhil', left: 'יָכִל', right: 'Able', audioKey: 'p2_yakhil' },
+              { id: 'yesheiziv', left: 'יְשֵׁיזִב', right: 'He will save', audioKey: 'p2_yesheiziv' },
+              { id: 'evrekh', left: 'אֶבְרֵךְ', right: 'I will bless', audioKey: 'p2_evrekh' },
+              { id: 'yiflechun', left: 'יִפְלְחוּן', right: 'They will serve', audioKey: 'p2_yiflechun' }
+            ]
+          },
+          {
+            type: 'type',
+            prompt: 'Spell "Justice" (DIN)',
+            english: 'Justice / judgment',
+            targetScript: 'דִּין',
+            targetConsonants: 'דין',
+            phonetic: 'DIN',
+            audioKey: 'p2_din',
+            keys: ['ד', 'י', 'ן', 'נ', 'ק', 'ט']
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'אֱלָהִי הַב לִי רַחֲמִין',
+            phonetic: 'e-la-HI HAV LI ra-cha-MIN',
+            english: 'My God, give me mercy.',
+            audioKey: 'p2_s_hav_rachamin'
+          }
+        ]
+      },
+      {
+        id: 'u10-m',
+        kind: 'milestone',
+        title: 'Road to Damascus Recap',
+        subtitle: 'Faith in the God who delivers',
+        steps: [
+          {
+            type: 'type',
+            prompt: 'Write "Truth" (qe-SHOT)',
+            english: 'Truth',
+            targetScript: 'קְשֹׁט',
+            targetConsonants: 'קשט',
+            phonetic: 'qe-SHOT',
+            audioKey: 'p2_qeshot',
+            preferWrite: true,
+            keys: ['ק', 'ש', 'ט', 'ד', 'י', 'ן']
+          },
+          {
+            type: 'build',
+            prompt: 'Build: "I will bless His name"',
+            hint: 'I + I will bless + His name.',
+            answerTokens: ['אֲנָה', 'אֶבְרֵךְ', 'שְׁמֵהּ'],
+            pool: [
+              { script: 'אֲנָה', phonetic: 'a-NA' },
+              { script: 'אֶבְרֵךְ', phonetic: 'ev-REKH' },
+              { script: 'שְׁמֵהּ', phonetic: 'sh-MEH' },
+              { script: 'יָכִל', phonetic: 'ya-KHIL' }
+            ],
+            fullScript: 'אֲנָה אֶבְרֵךְ שְׁמֵהּ',
+            fullPhonetic: 'a-NA ev-REKH sh-MEH',
+            audioKey: 'p2_s_ana_evrekh'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud to complete The Road to Damascus',
+            script: 'אֱלָהַנָא יָכִל וִישֵׁיזִב',
+            phonetic: 'e-la-ha-NA ya-KHIL vi-shei-ZIV',
+            english: 'Our God is able and will deliver.',
+            audioKey: 'p2_s_elaha_yesheiziv'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'unit-11',
+    number: 11,
+    title: 'Full Prayers & Eternal Kingdom',
+    subtitle: 'Connecting clauses, strength & Daniel 7:13–14',
+    lessons: [
+      {
+        id: 'u11-l1',
+        kind: 'new',
+        title: 'Strength, Greatness & Son of Man',
+        subtitle: 'Daniel 2:21 & 7:13',
+        steps: [
+          { type: 'intro', script: 'חַיִל', phonetic: 'CHA-yil', english: 'Strength / power', note: 'Glossary p. 55.', audioKey: 'p2_chayil' },
+          { type: 'intro', script: 'רְבוּ', phonetic: 're-VU', english: 'Greatness / majesty', note: 'Daniel 4:33 · Glossary p. 57.', audioKey: 'p2_revu' },
+          { type: 'intro', script: 'עִדָּן', phonetic: 'id-DAN', english: 'Time / season', note: 'Daniel 2:21 · Glossary p. 57.', audioKey: 'p2_iddan' },
+          { type: 'intro', script: 'בַּר אֱנָשׁ', phonetic: 'BAR e-NASH', english: 'Son of Man', note: 'Daniel 7:13 — Jesus’ favorite title for Himself.', audioKey: 'p2_bar_enash' },
+          {
+            type: 'match',
+            prompt: 'Match each word to its meaning',
+            pairs: [
+              { id: 'chayil', left: 'חַיִל', right: 'Strength', audioKey: 'p2_chayil' },
+              { id: 'revu', left: 'רְבוּ', right: 'Greatness', audioKey: 'p2_revu' },
+              { id: 'iddan', left: 'עִדָּן', right: 'Time / season', audioKey: 'p2_iddan' },
+              { id: 'barenash', left: 'בַּר אֱנָשׁ', right: 'Son of Man', audioKey: 'p2_bar_enash' }
+            ]
+          },
+          {
+            type: 'build',
+            prompt: 'Build: "My God, give me strength and peace"',
+            hint: 'My God + Give + to me + strength + and peace.',
+            answerTokens: ['אֱלָהִי', 'הַב', 'לִי', 'חַיִל', 'וּשְׁלָם'],
+            pool: [
+              { script: 'אֱלָהִי', phonetic: 'e-la-HI' },
+              { script: 'הַב', phonetic: 'HAV' },
+              { script: 'לִי', phonetic: 'LI' },
+              { script: 'חַיִל', phonetic: 'CHA-yil' },
+              { script: 'וּשְׁלָם', phonetic: 'u-sh-LAM' }
+            ],
+            fullScript: 'אֱלָהִי הַב לִי חַיִל וּשְׁלָם',
+            fullPhonetic: 'e-la-HI HAV LI CHA-yil u-sh-LAM',
+            audioKey: 'p2_s_hav_chayil'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'לָךְ רְבוּ וִיקָר לְעָלְמִין',
+            phonetic: 'LAKH re-VU vi-QAR le-al-MIN',
+            english: 'To You belong greatness and honor forever.',
+            audioKey: 'p2_s_lakh_revu'
+          }
+        ]
+      },
+      {
+        id: 'u11-l2',
+        kind: 'new',
+        title: 'Connecting Full Prayers with דִּי',
+        subtitle: 'Daniel 7:14 — building multi-part sentences',
+        steps: [
+          {
+            type: 'rule',
+            title: 'Linking Two Thoughts with דִּי',
+            body: 'Use דִּי ("for / that / who") to connect two shorter phrases into a full prayer.',
+            exampleScript: 'אַבָּא אֱלָהִי דִּי אַנְתָּה טָב וְרַב',
+            examplePhonetic: 'ab-BA e-la-HI di an-TA TAV ve-RAV (Father, my God, for You are good and great)',
+            source: 'Bible_Aramaic_vpod.pdf, Ch. 3 & Daniel 7:14'
+          },
+          { type: 'intro', script: 'לָא יֶעְדֵּה', phonetic: 'LA ye-DE', english: 'Will not pass away', note: 'Daniel 7:14.', audioKey: 'p2_la_yede' },
+          { type: 'intro', script: 'כָּל עַמְמַיָּא', phonetic: 'KOL am-may-YA', english: 'All the peoples', note: 'Daniel 7:14.', audioKey: 'p2_kol_ammayya' },
+          {
+            type: 'build',
+            prompt: 'Build: "Father, my God, for You are good and great"',
+            hint: 'Abba + my God + for (דִּי) + You + good + and great.',
+            answerTokens: ['אַבָּא', 'אֱלָהִי', 'דִּי', 'אַנְתָּה', 'טָב', 'וְרַב'],
+            pool: [
+              { script: 'אַבָּא', phonetic: 'ab-BA' },
+              { script: 'אֱלָהִי', phonetic: 'e-la-HI' },
+              { script: 'דִּי', phonetic: 'di' },
+              { script: 'אַנְתָּה', phonetic: 'an-TA' },
+              { script: 'טָב', phonetic: 'TAV' },
+              { script: 'וְרַב', phonetic: 've-RAV' }
+            ],
+            fullScript: 'אַבָּא אֱלָהִי דִּי אַנְתָּה טָב וְרַב',
+            fullPhonetic: 'ab-BA e-la-HI di an-TA TAV ve-RAV',
+            audioKey: 'p2_s_abba_tav'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak Daniel 7:14 aloud',
+            script: 'שָׁלְטָנֵהּ שָׁלְטָן עָלַם דִּי לָא יֶעְדֵּה',
+            phonetic: 'shol-ta-NEH shol-TAN a-LAM di LA ye-DE',
+            english: 'His dominion is an everlasting dominion that will not pass away.',
+            audioKey: 'p2_s_dan7_14'
+          }
+        ]
+      },
+      {
+        id: 'u11-p1',
+        kind: 'practice',
+        title: 'Practice: Full Prayers',
+        subtitle: 'Putting everything together',
+        steps: [
+          {
+            type: 'type',
+            prompt: 'Spell "Strength" (CHA-yil)',
+            english: 'Strength / power',
+            targetScript: 'חַיִל',
+            targetConsonants: 'חיל',
+            phonetic: 'CHA-yil',
+            audioKey: 'p2_chayil',
+            keys: ['ח', 'י', 'ל', 'ר', 'ב', 'ו']
+          },
+          {
+            type: 'build',
+            prompt: 'Build: "To You belong greatness and honor forever"',
+            hint: 'To You + greatness + and honor + forever.',
+            answerTokens: ['לָךְ', 'רְבוּ', 'וִיקָר', 'לְעָלְמִין'],
+            pool: [
+              { script: 'לָךְ', phonetic: 'LAKH' },
+              { script: 'רְבוּ', phonetic: 're-VU' },
+              { script: 'וִיקָר', phonetic: 'vi-QAR' },
+              { script: 'לְעָלְמִין', phonetic: 'le-al-MIN' }
+            ],
+            fullScript: 'לָךְ רְבוּ וִיקָר לְעָלְמִין',
+            fullPhonetic: 'LAKH re-VU vi-QAR le-al-MIN',
+            audioKey: 'p2_s_lakh_revu'
+          },
+          {
+            type: 'speak',
+            prompt: 'Speak aloud',
+            script: 'אַבָּא אֱלָהִי דִּי אַנְתָּה טָב וְרַב',
+            phonetic: 'ab-BA e-la-HI di an-TA TAV ve-RAV',
+            english: 'Father, my God, for You are good and great.',
+            audioKey: 'p2_s_abba_tav'
+          }
+        ]
+      },
+      {
+        id: 'u11-m',
+        kind: 'milestone',
+        title: 'New Jerusalem Capstone',
+        subtitle: 'Complete the Biblical Aramaic journey',
+        steps: [
+          {
+            type: 'build',
+            prompt: 'Build Daniel 7:14: "His dominion is an everlasting dominion that will not pass away"',
+            hint: 'His dominion + dominion + eternity + that + will not pass away.',
+            answerTokens: ['שָׁלְטָנֵהּ', 'שָׁלְטָן', 'עָלַם', 'דִּי', 'לָא יֶעְדֵּה'],
+            pool: [
+              { script: 'שָׁלְטָנֵהּ', phonetic: 'shol-ta-NEH' },
+              { script: 'שָׁלְטָן', phonetic: 'shol-TAN' },
+              { script: 'עָלַם', phonetic: 'a-LAM' },
+              { script: 'דִּי', phonetic: 'di' },
+              { script: 'לָא יֶעְדֵּה', phonetic: 'LA ye-DE' }
+            ],
+            fullScript: 'שָׁלְטָנֵהּ שָׁלְטָן עָלַם דִּי לָא יֶעְדֵּה',
+            fullPhonetic: 'shol-ta-NEH shol-TAN a-LAM di LA ye-DE',
+            audioKey: 'p2_s_dan7_14'
+          },
+          {
+            type: 'speak',
+            prompt: 'Pray your final capstone blessing aloud',
+            script: 'לָךְ אֱלָהִי מְהוֹדֵא וּמְשַׁבַּח אֲנָה · לָךְ רְבוּ וִיקָר לְעָלְמִין',
+            phonetic: 'LAKH e-la-HI me-ho-DE u-me-shab-BACH a-NA · LAKH re-VU vi-QAR le-al-MIN',
+            english: 'To You, my God, I give thanks and praise · To You belong greatness and honor forever.',
+            audioKey: 'p2_s_final_prayer'
+          }
+        ]
+      }
+    ]
   }
 ];
