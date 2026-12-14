@@ -61,6 +61,9 @@
     typedAnswer: '',
   };
 
+  const audioPlayer = new Audio();
+  audioPlayer.preload = 'auto';
+  audioPlayer.playsInline = true;
   let currentAudio = null;
   let activeRecorder = null;
   let strokeAnimFrame = null;
@@ -101,16 +104,20 @@
   // ==================== AUDIO ====================
   function playAudio(audioKey, rate = 1.0, btnEl = null) {
     if (!audioKey) return;
-    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.onended = null;
+      currentAudio.onerror = null;
+    }
     document.querySelectorAll('.btn-audio.playing').forEach((b) => b.classList.remove('playing'));
 
-    const audio = new Audio(`audio/${audioKey}.mp3`);
-    audio.playbackRate = rate;
-    currentAudio = audio;
+    audioPlayer.src = `audio/${audioKey}.mp3`;
+    audioPlayer.playbackRate = rate;
+    currentAudio = audioPlayer;
     if (btnEl) btnEl.classList.add('playing');
-    audio.onended = () => { if (btnEl) btnEl.classList.remove('playing'); };
-    audio.onerror = () => { if (btnEl) btnEl.classList.remove('playing'); };
-    audio.play().catch(() => {});
+    audioPlayer.onended = () => { if (btnEl) btnEl.classList.remove('playing'); };
+    audioPlayer.onerror = () => { if (btnEl) btnEl.classList.remove('playing'); };
+    audioPlayer.play().catch(() => { if (btnEl) btnEl.classList.remove('playing'); });
   }
 
   function audioButtonsHTML(audioKey, small = false) {
@@ -1895,18 +1902,21 @@
         lineEl.classList.add('speaking');
         lineEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      const audio = new Audio(`audio/${prayer.id}_${idx}.mp3`);
-      audio.playbackRate = state.playRate;
-      currentAudio = audio;
-      audio.onended = () => {
+      audioPlayer.pause();
+      audioPlayer.onended = null;
+      audioPlayer.onerror = null;
+      audioPlayer.src = `audio/${prayer.id}_${idx}.mp3`;
+      audioPlayer.playbackRate = state.playRate;
+      currentAudio = audioPlayer;
+      audioPlayer.onended = () => {
         idx += 1;
         if (state.playingFullPrayer) setTimeout(playNext, 350);
       };
-      audio.onerror = () => {
+      audioPlayer.onerror = () => {
         idx += 1;
         if (state.playingFullPrayer) playNext();
       };
-      audio.play().catch(() => stopFullPrayer());
+      audioPlayer.play().catch(() => stopFullPrayer());
     }
     playNext();
   }

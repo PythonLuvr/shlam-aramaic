@@ -1,9 +1,9 @@
-const CACHE_NAME = 'shlam-aramaic-v27';
+const CACHE_NAME = 'shlam-aramaic-v28';
 const ASSETS = [
   './',
   './index.html',
   './styles.css?v=26',
-  './app.js?v=27',
+  './app.js?v=28',
   './manifest.json',
   './data/journey_art.js?v=25',
   './data/strokes.js?v=16',
@@ -31,14 +31,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.pathname.startsWith('/api/')) return;
   if (event.request.method !== 'GET') return;
+  // Never intercept Range or audio requests — mobile browsers rely on 206 Partial Content for MP3 playback
+  if (event.request.headers.has('range') || url.pathname.includes('/audio/')) return;
 
-  // Audio & era illustrations: cache-first for instant offline playback
-  if (url.pathname.includes('/audio/') || url.pathname.includes('/images/')) {
+  // Era illustrations: cache-first for fast display
+  if (url.pathname.includes('/images/')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
         return fetch(event.request).then((resp) => {
-          if (resp.ok) {
+          if (resp.status === 200) {
             const clone = resp.clone();
             caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
           }
@@ -53,7 +55,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((resp) => {
-        if (resp.ok) {
+        if (resp.status === 200) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
         }
